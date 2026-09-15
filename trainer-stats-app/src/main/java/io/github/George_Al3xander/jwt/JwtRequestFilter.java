@@ -1,5 +1,6 @@
 package io.github.George_Al3xander.jwt;
 
+import io.github.common.auth.jwt.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

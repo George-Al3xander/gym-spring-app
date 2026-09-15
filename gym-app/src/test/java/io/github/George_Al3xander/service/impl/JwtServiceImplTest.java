@@ -1,11 +1,11 @@
 package io.github.George_Al3xander.service.impl;
 
-import io.github.George_Al3xander.auth.JwtUtil;
 import io.github.George_Al3xander.dao.TokenDao;
 import io.github.George_Al3xander.dao.UserDao;
 import io.github.George_Al3xander.model.Token;
 import io.github.George_Al3xander.model.User;
 import io.github.George_Al3xander.service.JwtService;
+import io.github.common.auth.jwt.JwtUtil;
 import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

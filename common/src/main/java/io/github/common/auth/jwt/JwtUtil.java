@@ -11,7 +11,7 @@ import java.time.Duration;
 import java.util.Date;
 
 @RequiredArgsConstructor
-public abstract class JwtAbstractUtil {
+public class JwtUtil {
     private final String secret;
     private final Duration expiration;
 
@@ -32,7 +32,7 @@ public abstract class JwtAbstractUtil {
                 .getPayload()
                 .getSubject();
     }
-    
+
     public boolean isTokenExpired(String token) {
         Date expiration = Jwts.parser()
                 .verifyWith((SecretKey) getSigningKey())
