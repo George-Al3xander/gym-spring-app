@@ -18,6 +18,7 @@
         <module>gym-app</module>
         <module>trainer-stats-app</module>
         <module>eureka-server</module>
+        <module>api-gateway</module>
     </modules>
 
     <dependencies>
