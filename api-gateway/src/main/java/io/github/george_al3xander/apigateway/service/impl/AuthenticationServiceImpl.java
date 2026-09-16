@@ -20,7 +20,7 @@ import java.util.NoSuchElementException;
 @RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
 
-    private final UserRepository userDao;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -49,14 +49,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                     passwordEncoder.encode(request.getNewPassword())
             );
 
-            userDao.save(user);
+            userRepository.save(user);
         } catch (NoResultException | NoSuchElementException ex) {
             throw new BadCredentialsException("User");
         }
     }
 
     private User findUser(String username) {
-        return userDao.findByUsername(username)
+        return userRepository.findByUsername(username)
                 .orElseThrow(() -> new BadCredentialsException("User"));
     }
 

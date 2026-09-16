@@ -13,12 +13,12 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class DatabaseUserDetailsService implements UserDetailsService {
 
-    private final UserRepository userDao;
+    private final UserRepository userRepository;
 
     @Override
     public UserDetails loadUserByUsername(@NonNull String username) {
 
-        User user = userDao.findByUsername(username)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() ->
                         new UsernameNotFoundException(username)
                 );

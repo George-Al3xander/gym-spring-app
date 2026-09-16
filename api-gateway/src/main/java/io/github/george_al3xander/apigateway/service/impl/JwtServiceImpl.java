@@ -23,8 +23,8 @@ import java.util.concurrent.TimeUnit;
 public class JwtServiceImpl implements JwtService {
     private final JwtUtil jwtUtil;
 
-    private final UserRepository userDao;
-    private final TokenRepository tokenDao;
+    private final UserRepository userRepository;
+    private final TokenRepository tokenRepository;
 
     @Override
     public Token saveToken(String username) {
@@ -36,7 +36,7 @@ public class JwtServiceImpl implements JwtService {
         tokenEntity.setRevoked(false);
         tokenEntity.setExpired(false);
 
-        return tokenDao.save(tokenEntity);
+        return tokenRepository.save(tokenEntity);
     }
 
     @Override
@@ -68,12 +68,12 @@ public class JwtServiceImpl implements JwtService {
         tokenEntity.setExpired(true);
         tokenEntity.setRevoked(true);
 
-        tokenDao.save(tokenEntity);
+        tokenRepository.save(tokenEntity);
     }
 
     @Override
     public void revokeAllUserTokens(String username) {
-        List<Token> tokenList = tokenDao.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username);
+        List<Token> tokenList = tokenRepository.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username);
 
         if (tokenList.isEmpty()) {
             return;
@@ -84,21 +84,21 @@ public class JwtServiceImpl implements JwtService {
             t.setRevoked(true);
         });
 
-        tokenDao.saveAll(tokenList);
+        tokenRepository.saveAll(tokenList);
     }
 
     @Scheduled(fixedDelay = 12, timeUnit = TimeUnit.HOURS)
     void cleanTokens() {
-        tokenDao.deleteAllByExpiredTrueOrRevokedTrue();
+        tokenRepository.deleteAllByExpiredTrueOrRevokedTrue();
     }
 
     private User findUser(String username) {
-        return userDao.findByUsername(username)
+        return userRepository.findByUsername(username)
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
     }
 
     private Token findToken(String token) {
-        return tokenDao.findByToken(token)
+        return tokenRepository.findByToken(token)
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
     }
 }

@@ -26,7 +26,7 @@ class AuthenticationServiceImplTest {
     private EntityManager entityManager;
 
     @Autowired
-    private UserRepository userDao;
+    private UserRepository userRepository;
 
     @InjectMocks
     private AuthenticationServiceImpl authenticationService;
@@ -36,7 +36,7 @@ class AuthenticationServiceImplTest {
     @BeforeEach
     void setUp() {
         authenticationService = new AuthenticationServiceImpl(
-                userDao,
+                userRepository,
                 new BCryptPasswordEncoder()
         );
 
@@ -132,7 +132,7 @@ class AuthenticationServiceImplTest {
         entityManager.flush();
         entityManager.clear();
 
-        User updatedUser = userDao.findByUsername(username).orElseThrow();
+        User updatedUser = userRepository.findByUsername(username).orElseThrow();
 
         assertTrue(
                 passwordEncoder.matches(

@@ -26,10 +26,10 @@ import static org.mockito.Mockito.*;
 class JwtServiceImplTest {
 
     @Mock
-    private UserRepository userDao;
+    private UserRepository userRepository;
 
     @Mock
-    private TokenRepository tokenDao;
+    private TokenRepository tokenRepository;
 
     private JwtService jwtService;
 
@@ -40,7 +40,7 @@ class JwtServiceImplTest {
                 Duration.ofMinutes(30)
         );
 
-        jwtService = new JwtServiceImpl(jwtUtil, userDao, tokenDao);
+        jwtService = new JwtServiceImpl(jwtUtil, userRepository, tokenRepository);
     }
 
     @Test
@@ -51,10 +51,10 @@ class JwtServiceImplTest {
         User user = new User();
         user.setUsername(username);
 
-        when(userDao.findByUsername(username))
+        when(userRepository.findByUsername(username))
                 .thenReturn(Optional.of(user));
 
-        when(tokenDao.save(any(Token.class)))
+        when(tokenRepository.save(any(Token.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         Token token = jwtService.saveToken(username);
@@ -63,8 +63,8 @@ class JwtServiceImplTest {
         assertNotNull(token.getToken());
         assertFalse(token.getToken().isBlank());
 
-        verify(userDao).findByUsername(username);
-        verify(tokenDao).save(any(Token.class));
+        verify(userRepository).findByUsername(username);
+        verify(tokenRepository).save(any(Token.class));
     }
 
     @Test
@@ -75,10 +75,10 @@ class JwtServiceImplTest {
         User user = new User();
         user.setUsername(username);
 
-        when(userDao.findByUsername(username))
+        when(userRepository.findByUsername(username))
                 .thenReturn(Optional.of(user));
 
-        when(tokenDao.save(any(Token.class)))
+        when(tokenRepository.save(any(Token.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         Token token = jwtService.saveToken(username);
@@ -108,15 +108,15 @@ class JwtServiceImplTest {
         User user = new User();
         user.setUsername(username);
 
-        when(userDao.findByUsername(username))
+        when(userRepository.findByUsername(username))
                 .thenReturn(Optional.of(user));
 
-        when(tokenDao.save(any(Token.class)))
+        when(tokenRepository.save(any(Token.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         Token token = jwtService.saveToken(username);
 
-        when(tokenDao.findByToken(token.getToken()))
+        when(tokenRepository.findByToken(token.getToken()))
                 .thenReturn(Optional.of(token));
 
         boolean result =
@@ -136,10 +136,10 @@ class JwtServiceImplTest {
         User user = new User();
         user.setUsername(username);
 
-        when(userDao.findByUsername(username))
+        when(userRepository.findByUsername(username))
                 .thenReturn(Optional.of(user));
 
-        when(tokenDao.save(any(Token.class)))
+        when(tokenRepository.save(any(Token.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         Token token = jwtService.saveToken(username);
@@ -152,7 +152,7 @@ class JwtServiceImplTest {
 
         assertFalse(result);
 
-        verify(tokenDao, never()).findByToken(anyString());
+        verify(tokenRepository, never()).findByToken(anyString());
     }
 
     @Test
@@ -184,7 +184,7 @@ class JwtServiceImplTest {
 
         assertFalse(result);
 
-        verify(tokenDao, never()).findByToken(anyString());
+        verify(tokenRepository, never()).findByToken(anyString());
     }
 
     @Test
@@ -195,10 +195,10 @@ class JwtServiceImplTest {
         User user = new User();
         user.setUsername(username);
 
-        when(userDao.findByUsername(username))
+        when(userRepository.findByUsername(username))
                 .thenReturn(Optional.of(user));
 
-        when(tokenDao.save(any(Token.class)))
+        when(tokenRepository.save(any(Token.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         Token token = jwtService.saveToken(username);
@@ -222,15 +222,15 @@ class JwtServiceImplTest {
         User user = new User();
         user.setUsername(username);
 
-        when(userDao.findByUsername(username))
+        when(userRepository.findByUsername(username))
                 .thenReturn(Optional.of(user));
 
-        when(tokenDao.save(any(Token.class)))
+        when(tokenRepository.save(any(Token.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         Token token = jwtService.saveToken(username);
 
-        when(tokenDao.findByToken(token.getToken()))
+        when(tokenRepository.findByToken(token.getToken()))
                 .thenReturn(Optional.of(token));
 
         jwtService.revokeUserToken(token.getToken());
@@ -238,15 +238,15 @@ class JwtServiceImplTest {
         assertTrue(token.isExpired());
         assertTrue(token.isRevoked());
 
-        verify(tokenDao).findByToken(token.getToken());
-        verify(tokenDao, times(2)).save(token);
+        verify(tokenRepository).findByToken(token.getToken());
+        verify(tokenRepository, times(2)).save(token);
     }
 
     @Test
     void givenUnknownToken_whenRevokeUserToken_thenThrowsException() {
         String token = "unknown-token";
 
-        when(tokenDao.findByToken(token))
+        when(tokenRepository.findByToken(token))
                 .thenReturn(Optional.empty());
 
         assertThrows(
@@ -254,8 +254,8 @@ class JwtServiceImplTest {
                 () -> jwtService.revokeUserToken(token)
         );
 
-        verify(tokenDao).findByToken(token);
-        verify(tokenDao, never()).save(any(Token.class));
+        verify(tokenRepository).findByToken(token);
+        verify(tokenRepository, never()).save(any(Token.class));
     }
 
     @Test
@@ -274,10 +274,10 @@ class JwtServiceImplTest {
 
         List<Token> tokens = List.of(token1, token2);
 
-        when(tokenDao.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username))
+        when(tokenRepository.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username))
                 .thenReturn(tokens);
 
-        when(tokenDao.saveAll(tokens))
+        when(tokenRepository.saveAll(tokens))
                 .thenReturn(tokens);
 
         jwtService.revokeAllUserTokens(username);
@@ -288,10 +288,10 @@ class JwtServiceImplTest {
         assertTrue(token2.isExpired());
         assertTrue(token2.isRevoked());
 
-        verify(tokenDao)
+        verify(tokenRepository)
                 .findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username);
 
-        verify(tokenDao)
+        verify(tokenRepository)
                 .saveAll(tokens);
     }
 
@@ -299,15 +299,15 @@ class JwtServiceImplTest {
     void givenNoActiveUserTokens_whenRevokeAllUserTokens_thenDoesNotSaveAnything() {
         String username = "john.doe";
 
-        when(tokenDao.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username))
+        when(tokenRepository.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username))
                 .thenReturn(List.of());
 
         jwtService.revokeAllUserTokens(username);
 
-        verify(tokenDao)
+        verify(tokenRepository)
                 .findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username);
 
-        verify(tokenDao, never()).saveAll(anyList());
+        verify(tokenRepository, never()).saveAll(anyList());
     }
 
     @Test
@@ -319,7 +319,7 @@ class JwtServiceImplTest {
         activeToken.setExpired(false);
         activeToken.setRevoked(false);
 
-        when(tokenDao.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username))
+        when(tokenRepository.findAllByUserUsernameAndExpiredFalseAndRevokedFalse(username))
                 .thenReturn(List.of(activeToken));
 
         jwtService.revokeAllUserTokens(username);
@@ -327,7 +327,7 @@ class JwtServiceImplTest {
         assertTrue(activeToken.isExpired());
         assertTrue(activeToken.isRevoked());
 
-        verify(tokenDao)
+        verify(tokenRepository)
                 .saveAll(List.of(activeToken));
     }
 }
