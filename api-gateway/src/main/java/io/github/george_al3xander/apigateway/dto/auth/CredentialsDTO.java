@@ -1,8 +1,9 @@
-package io.github.George_Al3xander.dto.auth;
+package io.github.george_al3xander.apigateway.dto.auth;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,14 +11,11 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ChangeLoginRequest {
-    @NotBlank
+public class CredentialsDTO {
+    @NotEmpty
     private String username;
-
-    @NotBlank
-    private String oldPassword;
 
     @NotNull
     @Size(min = 10, max = 10)
-    private String newPassword;
+    private String password;
 }

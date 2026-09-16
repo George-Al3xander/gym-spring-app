@@ -1,4 +1,4 @@
-package io.github.George_Al3xander.dto.auth;
+package io.github.george_al3xander.apigateway.dto.auth;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

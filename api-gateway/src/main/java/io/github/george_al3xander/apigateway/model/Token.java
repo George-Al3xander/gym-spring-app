@@ -1,4 +1,4 @@
-package io.github.George_Al3xander.model;
+package io.github.george_al3xander.apigateway.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

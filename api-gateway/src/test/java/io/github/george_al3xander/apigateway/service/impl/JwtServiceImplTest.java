@@ -1,11 +1,11 @@
-package io.github.George_Al3xander.service.impl;
+package io.github.george_al3xander.apigateway.service.impl;
 
-import io.github.George_Al3xander.dao.TokenDao;
-import io.github.George_Al3xander.dao.UserDao;
-import io.github.George_Al3xander.model.Token;
-import io.github.George_Al3xander.model.User;
-import io.github.George_Al3xander.service.JwtService;
 import io.github.common.auth.jwt.JwtUtil;
+import io.github.george_al3xander.apigateway.model.Token;
+import io.github.george_al3xander.apigateway.model.User;
+import io.github.george_al3xander.apigateway.repository.TokenRepository;
+import io.github.george_al3xander.apigateway.repository.UserRepository;
+import io.github.george_al3xander.apigateway.service.JwtService;
 import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,10 +26,10 @@ import static org.mockito.Mockito.*;
 class JwtServiceImplTest {
 
     @Mock
-    private UserDao userDao;
+    private UserRepository userDao;
 
     @Mock
-    private TokenDao tokenDao;
+    private TokenRepository tokenDao;
 
     private JwtService jwtService;
 

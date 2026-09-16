@@ -1,15 +1,16 @@
-package io.github.George_Al3xander.service.impl;
+package io.github.george_al3xander.apigateway.service.impl;
 
-import io.github.George_Al3xander.dao.TokenDao;
-import io.github.George_Al3xander.dao.UserDao;
-import io.github.George_Al3xander.exception.GymBadCredentialsException;
-import io.github.George_Al3xander.model.Token;
-import io.github.George_Al3xander.model.TokenType;
-import io.github.George_Al3xander.model.User;
-import io.github.George_Al3xander.service.JwtService;
+
 import io.github.common.auth.jwt.JwtUtil;
+import io.github.george_al3xander.apigateway.model.Token;
+import io.github.george_al3xander.apigateway.model.TokenType;
+import io.github.george_al3xander.apigateway.model.User;
+import io.github.george_al3xander.apigateway.repository.TokenRepository;
+import io.github.george_al3xander.apigateway.repository.UserRepository;
+import io.github.george_al3xander.apigateway.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,8 +23,8 @@ import java.util.concurrent.TimeUnit;
 public class JwtServiceImpl implements JwtService {
     private final JwtUtil jwtUtil;
 
-    private final UserDao userDao;
-    private final TokenDao tokenDao;
+    private final UserRepository userDao;
+    private final TokenRepository tokenDao;
 
     @Override
     public Token saveToken(String username) {
@@ -93,11 +94,11 @@ public class JwtServiceImpl implements JwtService {
 
     private User findUser(String username) {
         return userDao.findByUsername(username)
-                .orElseThrow(() -> new GymBadCredentialsException("Invalid username or password"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
     }
 
     private Token findToken(String token) {
         return tokenDao.findByToken(token)
-                .orElseThrow(() -> new GymBadCredentialsException("Invalid username or password"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
     }
 }

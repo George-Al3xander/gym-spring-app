@@ -1,14 +1,14 @@
-package io.github.George_Al3xander.service.impl;
+package io.github.george_al3xander.apigateway.service.impl;
 
-import io.github.George_Al3xander.dao.UserDao;
-import io.github.George_Al3xander.dto.auth.ChangeLoginRequest;
-import io.github.George_Al3xander.dto.auth.CredentialsDTO;
-import io.github.George_Al3xander.exception.GymBadCredentialsException;
-import io.github.George_Al3xander.exception.GymEntityNotFoundException;
-import io.github.George_Al3xander.model.User;
-import io.github.George_Al3xander.service.AuthenticationService;
+
+import io.github.george_al3xander.apigateway.dto.auth.ChangeLoginRequest;
+import io.github.george_al3xander.apigateway.dto.auth.CredentialsDTO;
+import io.github.george_al3xander.apigateway.model.User;
+import io.github.george_al3xander.apigateway.repository.UserRepository;
+import io.github.george_al3xander.apigateway.service.AuthenticationService;
 import jakarta.persistence.NoResultException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +20,7 @@ import java.util.NoSuchElementException;
 @RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
 
-    private final UserDao userDao;
+    private final UserRepository userDao;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -49,20 +49,20 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                     passwordEncoder.encode(request.getNewPassword())
             );
 
-            userDao.update(user);
+            userDao.save(user);
         } catch (NoResultException | NoSuchElementException ex) {
-            throw new GymEntityNotFoundException("User", username);
+            throw new BadCredentialsException("User");
         }
     }
 
     private User findUser(String username) {
         return userDao.findByUsername(username)
-                .orElseThrow(() -> new GymEntityNotFoundException("User", username));
+                .orElseThrow(() -> new BadCredentialsException("User"));
     }
 
     private void validatePassword(String rawPassword, String encodedPassword) {
         if (!passwordEncoder.matches(rawPassword, encodedPassword)) {
-            throw new GymBadCredentialsException("Wrong old password");
+            throw new BadCredentialsException("Wrong old password");
         }
     }
 }

@@ -1,8 +1,7 @@
-package io.github.George_Al3xander.auth;
+package io.github.george_al3xander.apigateway.auth;
 
-import io.github.George_Al3xander.dao.UserDao;
-import io.github.George_Al3xander.model.Trainee;
-import io.github.George_Al3xander.model.User;
+import io.github.george_al3xander.apigateway.model.User;
+import io.github.george_al3xander.apigateway.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,7 +13,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class DatabaseUserDetailsService implements UserDetailsService {
 
-    private final UserDao userDao;
+    private final UserRepository userDao;
 
     @Override
     public UserDetails loadUserByUsername(@NonNull String username) {
@@ -29,7 +28,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .disabled(!user.getIsActive())
-                .roles(user instanceof Trainee ? "TRAINEE" : "TRAINER")
+                .roles("ROLE_USER")
                 .build();
     }
 }

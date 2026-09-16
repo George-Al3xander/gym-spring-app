@@ -1,4 +1,4 @@
-package io.github.George_Al3xander.service.impl;
+package io.github.george_al3xander.apigateway.service.impl;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

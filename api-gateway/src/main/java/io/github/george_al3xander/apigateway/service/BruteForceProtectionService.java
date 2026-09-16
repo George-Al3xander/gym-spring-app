@@ -1,4 +1,4 @@
-package io.github.George_Al3xander.service;
+package io.github.george_al3xander.apigateway.service;
 
 public interface BruteForceProtectionService {
     void loginSucceeded(String key);

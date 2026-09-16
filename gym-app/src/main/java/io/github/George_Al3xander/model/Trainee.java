@@ -39,10 +39,9 @@ public class Trainee extends User {
             String password,
             boolean isActive,
             LocalDate dateOfBirth,
-            String address,
-            List<Token> tokens
+            String address
     ) {
-        super(id, firstName, lastName, username, password, isActive, tokens);
+        super(id, firstName, lastName, username, password, isActive);
         setDateOfBirth(dateOfBirth);
         setAddress(address);
     }

@@ -23,10 +23,17 @@ services:
     networks:
       - gym-microservices-net
     environment:
+      - DB_URL=${DB_URL}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_DRIVER_CLASS_NAME=${DB_DRIVER_CLASS_NAME}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
       - LOGGING_LEVEL_ROOT=${LOGGING_LEVEL_ROOT}
       - LOGGING_FILE_NAME=${LOGGING_FILE_NAME}
       - LOGGING_PATTERN_CONSOLE=${LOGGING_PATTERN_CONSOLE}
       - LOGGING_PATTERN_FILE=${LOGGING_PATTERN_FILE}
+      - SPRING_JPA_SHOW_SQL=false
 
   gym-app:
     image: gym-app
@@ -129,7 +136,7 @@ services:
   activemq:
     image: apache/activemq-classic:latest
     ports:
-      - "61616:61616"
+      - "8161:61616"
     networks:
       - gym-microservices-net
 

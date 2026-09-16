@@ -1,6 +1,6 @@
-package io.github.George_Al3xander.service.impl;
+package io.github.george_al3xander.apigateway.service.impl;
 
-import io.github.George_Al3xander.service.BruteForceProtectionService;
+import io.github.george_al3xander.apigateway.service.BruteForceProtectionService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -9,8 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 @Service
-public class BruteForceProtectionServiceImpl
-        implements BruteForceProtectionService {
+public class BruteForceProtectionServiceImpl implements BruteForceProtectionService {
 
     private final int maxAttempts;
     private final long lockTimeMillis;

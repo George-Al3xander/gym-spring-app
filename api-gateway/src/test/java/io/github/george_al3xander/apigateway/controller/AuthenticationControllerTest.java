@@ -1,12 +1,12 @@
-package io.github.George_Al3xander.controller;
+package io.github.george_al3xander.apigateway.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.github.George_Al3xander.dto.auth.ChangeLoginRequest;
-import io.github.George_Al3xander.dto.auth.CredentialsDTO;
-import io.github.George_Al3xander.model.Token;
-import io.github.George_Al3xander.service.AuthenticationService;
-import io.github.George_Al3xander.service.BruteForceProtectionService;
-import io.github.George_Al3xander.service.JwtService;
+import io.github.george_al3xander.apigateway.dto.auth.ChangeLoginRequest;
+import io.github.george_al3xander.apigateway.dto.auth.CredentialsDTO;
+import io.github.george_al3xander.apigateway.model.Token;
+import io.github.george_al3xander.apigateway.service.AuthenticationService;
+import io.github.george_al3xander.apigateway.service.BruteForceProtectionService;
+import io.github.george_al3xander.apigateway.service.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

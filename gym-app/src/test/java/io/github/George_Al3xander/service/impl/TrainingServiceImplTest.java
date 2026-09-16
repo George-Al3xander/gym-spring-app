@@ -18,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -58,8 +57,7 @@ class TrainingServiceImplTest {
                 "pass",
                 true,
                 LocalDate.of(1990, 1, 1),
-                "Kyiv",
-                new ArrayList<>()
+                "Kyiv"
         );
 
         trainer = new Trainer(
@@ -69,8 +67,7 @@ class TrainingServiceImplTest {
                 "mike.smith",
                 "pass",
                 true,
-                trainingType,
-                new ArrayList<>()
+                trainingType
         );
 
         training = new Training(

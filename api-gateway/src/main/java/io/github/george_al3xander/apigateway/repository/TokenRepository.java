@@ -1,6 +1,6 @@
-package io.github.George_Al3xander.dao;
+package io.github.george_al3xander.apigateway.repository;
 
-import io.github.George_Al3xander.model.Token;
+import io.github.george_al3xander.apigateway.model.Token;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface TokenDao extends JpaRepository<Token, Long> {
+public interface TokenRepository extends JpaRepository<Token, Long> {
     List<Token> findAllByUserUsernameAndExpiredFalseAndRevokedFalse(String username);
 
     Optional<Token> findByToken(String token);

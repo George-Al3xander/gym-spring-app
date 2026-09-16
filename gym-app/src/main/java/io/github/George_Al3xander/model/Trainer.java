@@ -5,13 +5,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @Entity
 @Table(name = "trainers")
@@ -32,10 +29,9 @@ public class Trainer extends User {
             String username,
             String password,
             boolean isActive,
-            TrainingType specialization,
-            List<Token> tokens
+            TrainingType specialization
     ) {
-        super(id, firstName, lastName, username, password, isActive, tokens);
+        super(id, firstName, lastName, username, password, isActive);
         setSpecialization(specialization);
     }
 }

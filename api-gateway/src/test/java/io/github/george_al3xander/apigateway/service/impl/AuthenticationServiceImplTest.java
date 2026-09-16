@@ -1,12 +1,9 @@
-package io.github.George_Al3xander.service.impl;
+package io.github.george_al3xander.apigateway.service.impl;
 
-import io.github.George_Al3xander.dao.UserDao;
-import io.github.George_Al3xander.dao.impl.UserDaoImpl;
-import io.github.George_Al3xander.dto.auth.ChangeLoginRequest;
-import io.github.George_Al3xander.dto.auth.CredentialsDTO;
-import io.github.George_Al3xander.exception.GymBadCredentialsException;
-import io.github.George_Al3xander.exception.GymEntityNotFoundException;
-import io.github.George_Al3xander.model.User;
+import io.github.george_al3xander.apigateway.dto.auth.ChangeLoginRequest;
+import io.github.george_al3xander.apigateway.dto.auth.CredentialsDTO;
+import io.github.george_al3xander.apigateway.model.User;
+import io.github.george_al3xander.apigateway.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -23,14 +20,13 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
-@Import(UserDaoImpl.class)
 class AuthenticationServiceImplTest {
 
     @PersistenceContext
     private EntityManager entityManager;
 
     @Autowired
-    private UserDao userDao;
+    private UserRepository userDao;
 
     @InjectMocks
     private AuthenticationServiceImpl authenticationService;
@@ -154,7 +150,7 @@ class AuthenticationServiceImplTest {
         entityManager.flush();
 
         assertThrows(
-                GymBadCredentialsException.class,
+                BadCredentialsException.class,
                 () -> authenticationService.changePassword(
                         new ChangeLoginRequest(username, "wrongPassword", "newPass!!!")
                 )
@@ -166,7 +162,7 @@ class AuthenticationServiceImplTest {
         String username = "unknown_user_" + UUID.randomUUID();
 
         assertThrows(
-                GymEntityNotFoundException.class,
+                BadCredentialsException.class,
                 () -> authenticationService.changePassword(
                         new ChangeLoginRequest(username, "oldPassword", "newPassword")
                 )

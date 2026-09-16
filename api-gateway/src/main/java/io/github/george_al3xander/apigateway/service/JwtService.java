@@ -1,6 +1,6 @@
-package io.github.George_Al3xander.service;
+package io.github.george_al3xander.apigateway.service;
 
-import io.github.George_Al3xander.model.Token;
+import io.github.george_al3xander.apigateway.model.Token;
 
 public interface JwtService {
 
