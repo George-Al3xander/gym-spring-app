@@ -1,5 +1,8 @@
 package io.github.George_Al3xander.exception;
 
+import io.github.common.exception.GymActivationStateConflictException;
+import io.github.common.exception.GymBadCredentialsException;
+import io.github.common.exception.GymEntityInUseException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -36,14 +39,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(error);
     }
 
-    @ExceptionHandler({GymEntityInUseException.class, GymEntityNotFoundException.class, GymActivationStateConflictException.class})
+    @ExceptionHandler({GymEntityInUseException.class, io.github.common.exception.GymEntityNotFoundException.class, GymActivationStateConflictException.class})
     @ResponseBody
     public ResponseEntity<Map<String, String>> handleCustomEntityExceptions(Exception ex) {
 
         Map<String, String> error = new HashMap<>();
         error.put("message", ex.getMessage());
 
-        HttpStatus status = ex instanceof GymEntityNotFoundException ? HttpStatus.NOT_FOUND : HttpStatus.CONFLICT;
+        HttpStatus status = ex instanceof io.github.common.exception.GymEntityNotFoundException ? HttpStatus.NOT_FOUND : HttpStatus.CONFLICT;
 
         return ResponseEntity.status(status).body(error);
     }

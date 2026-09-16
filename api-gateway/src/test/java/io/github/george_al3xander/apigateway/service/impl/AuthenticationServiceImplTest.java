@@ -1,6 +1,8 @@
 package io.github.george_al3xander.apigateway.service.impl;
 
 import io.github.common.dto.auth.CredentialsDTO;
+import io.github.common.exception.GymBadCredentialsException;
+import io.github.common.exception.GymEntityNotFoundException;
 import io.github.george_al3xander.apigateway.dto.auth.ChangeLoginRequest;
 import io.github.george_al3xander.apigateway.model.User;
 import io.github.george_al3xander.apigateway.repository.UserRepository;
@@ -11,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -150,7 +151,7 @@ class AuthenticationServiceImplTest {
         entityManager.flush();
 
         assertThrows(
-                BadCredentialsException.class,
+                GymBadCredentialsException.class,
                 () -> authenticationService.changePassword(
                         new ChangeLoginRequest(username, "wrongPassword", "newPass!!!")
                 )
@@ -162,7 +163,7 @@ class AuthenticationServiceImplTest {
         String username = "unknown_user_" + UUID.randomUUID();
 
         assertThrows(
-                BadCredentialsException.class,
+                GymEntityNotFoundException.class,
                 () -> authenticationService.changePassword(
                         new ChangeLoginRequest(username, "oldPassword", "newPassword")
                 )

@@ -1,4 +1,4 @@
-package io.github.George_Al3xander.exception;
+package io.github.common.exception;
 
 public class GymEntityInUseException extends RuntimeException {
 

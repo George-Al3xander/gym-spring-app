@@ -1,11 +1,11 @@
 package io.github.George_Al3xander.service.impl;
 
 import io.github.George_Al3xander.dao.UserDao;
-import io.github.George_Al3xander.exception.GymActivationStateConflictException;
-import io.github.George_Al3xander.exception.GymEntityNotFoundException;
 import io.github.George_Al3xander.model.User;
 import io.github.George_Al3xander.service.UserService;
 import io.github.George_Al3xander.util.PasswordGenerator;
+import io.github.common.exception.GymActivationStateConflictException;
+import io.github.common.exception.GymEntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

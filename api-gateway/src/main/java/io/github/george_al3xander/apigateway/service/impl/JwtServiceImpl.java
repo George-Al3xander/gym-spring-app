@@ -2,6 +2,7 @@ package io.github.george_al3xander.apigateway.service.impl;
 
 
 import io.github.common.auth.jwt.JwtUtil;
+import io.github.common.exception.GymBadCredentialsException;
 import io.github.george_al3xander.apigateway.model.Token;
 import io.github.george_al3xander.apigateway.model.TokenType;
 import io.github.george_al3xander.apigateway.model.User;
@@ -10,7 +11,6 @@ import io.github.george_al3xander.apigateway.repository.UserRepository;
 import io.github.george_al3xander.apigateway.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,11 +94,11 @@ public class JwtServiceImpl implements JwtService {
 
     private User findUser(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+                .orElseThrow(() -> new GymBadCredentialsException("Invalid username or password"));
     }
 
     private Token findToken(String token) {
         return tokenRepository.findByToken(token)
-                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+                .orElseThrow(() -> new GymBadCredentialsException("Invalid username or password"));
     }
 }
