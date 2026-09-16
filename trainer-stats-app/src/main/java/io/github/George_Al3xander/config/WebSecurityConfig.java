@@ -1,7 +1,8 @@
 package io.github.George_Al3xander.config;
 
-import io.github.George_Al3xander.jwt.JwtRequestFilter;
+import io.github.common.auth.jwt.JwtRequestFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -11,12 +12,17 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import java.time.Duration;
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class WebSecurityConfig {
+    @Value("${jwt.secret}")
+    private String secret;
 
-    private final JwtRequestFilter jwtRequestFilter;
+    @Value("${jwt.expiration}")
+    private Duration expiration;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -35,7 +41,7 @@ public class WebSecurityConfig {
                         s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .addFilterBefore(
-                        jwtRequestFilter,
+                        new JwtRequestFilter(secret, expiration),
                         UsernamePasswordAuthenticationFilter.class
                 );
 
