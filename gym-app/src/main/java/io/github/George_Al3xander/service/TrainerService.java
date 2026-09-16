@@ -1,8 +1,8 @@
 package io.github.George_Al3xander.service;
 
-import io.github.George_Al3xander.dto.auth.CredentialsDTO;
 import io.github.George_Al3xander.dto.filter.TrainerFilter;
 import io.github.George_Al3xander.model.Trainer;
+import io.github.common.dto.auth.CredentialsDTO;
 
 import java.util.List;
 

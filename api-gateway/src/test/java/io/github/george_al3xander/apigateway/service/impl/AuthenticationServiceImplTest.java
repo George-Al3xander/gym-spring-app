@@ -1,7 +1,7 @@
 package io.github.george_al3xander.apigateway.service.impl;
 
+import io.github.common.dto.auth.CredentialsDTO;
 import io.github.george_al3xander.apigateway.dto.auth.ChangeLoginRequest;
-import io.github.george_al3xander.apigateway.dto.auth.CredentialsDTO;
 import io.github.george_al3xander.apigateway.model.User;
 import io.github.george_al3xander.apigateway.repository.UserRepository;
 import jakarta.persistence.EntityManager;

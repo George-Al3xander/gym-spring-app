@@ -1,12 +1,12 @@
 package io.github.George_Al3xander.facade;
 
-import io.github.George_Al3xander.dto.auth.CredentialsDTO;
 import io.github.George_Al3xander.dto.filter.TrainerFilter;
 import io.github.George_Al3xander.dto.filter.TrainingFilter;
 import io.github.George_Al3xander.dto.trainee.*;
 import io.github.George_Al3xander.dto.trainer.*;
 import io.github.George_Al3xander.dto.training.AddTrainingRequest;
 import io.github.George_Al3xander.model.Training;
+import io.github.common.dto.auth.CredentialsDTO;
 
 import java.util.List;
 

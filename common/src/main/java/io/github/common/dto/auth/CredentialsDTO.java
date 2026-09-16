@@ -1,4 +1,4 @@
-package io.github.George_Al3xander.dto.auth;
+package io.github.common.dto.auth;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

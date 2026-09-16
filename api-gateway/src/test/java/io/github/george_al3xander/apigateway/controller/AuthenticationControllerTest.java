@@ -1,8 +1,8 @@
 package io.github.george_al3xander.apigateway.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.common.dto.auth.CredentialsDTO;
 import io.github.george_al3xander.apigateway.dto.auth.ChangeLoginRequest;
-import io.github.george_al3xander.apigateway.dto.auth.CredentialsDTO;
 import io.github.george_al3xander.apigateway.model.Token;
 import io.github.george_al3xander.apigateway.service.AuthenticationService;
 import io.github.george_al3xander.apigateway.service.BruteForceProtectionService;
