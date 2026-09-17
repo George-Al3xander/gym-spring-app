@@ -78,7 +78,7 @@ class TrainerControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainers")
+        mockMvc.perform(post("/api/v1/trainers")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -101,7 +101,7 @@ class TrainerControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainers")
+        mockMvc.perform(post("/api/v1/trainers")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -125,7 +125,7 @@ class TrainerControllerTest {
                 .thenReturn(response);
 
 
-        mockMvc.perform(get("/trainers/mike"))
+        mockMvc.perform(get("/api/v1/trainers/mike"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username")
                         .value("mike"))
@@ -164,7 +164,7 @@ class TrainerControllerTest {
                 );
 
 
-        mockMvc.perform(put("/trainers/mike")
+        mockMvc.perform(put("/api/v1/trainers/mike")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -187,7 +187,7 @@ class TrainerControllerTest {
                 );
 
 
-        mockMvc.perform(put("/trainers/mike")
+        mockMvc.perform(put("/api/v1/trainers/mike")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -213,7 +213,7 @@ class TrainerControllerTest {
                 .thenReturn(List.of(training));
 
 
-        mockMvc.perform(get("/trainers/mike/trainings")
+        mockMvc.perform(get("/api/v1/trainers/mike/trainings")
                         .contentType("application/json")
                         .content("{}"))
                 .andExpect(status().isOk())
@@ -231,7 +231,7 @@ class TrainerControllerTest {
                 new ActivateUserRequest(true);
 
 
-        mockMvc.perform(patch("/trainers/mike/activate")
+        mockMvc.perform(patch("/api/v1/trainers/mike/activate")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNoContent());

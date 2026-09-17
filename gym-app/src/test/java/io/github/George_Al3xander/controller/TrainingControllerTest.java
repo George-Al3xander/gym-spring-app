@@ -61,7 +61,7 @@ class TrainingControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainings")
+        mockMvc.perform(post("/api/v1/trainings")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated());
@@ -82,7 +82,7 @@ class TrainingControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainings")
+        mockMvc.perform(post("/api/v1/trainings")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -103,7 +103,7 @@ class TrainingControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainings")
+        mockMvc.perform(post("/api/v1/trainings")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -124,7 +124,7 @@ class TrainingControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainings")
+        mockMvc.perform(post("/api/v1/trainings")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -145,7 +145,7 @@ class TrainingControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainings")
+        mockMvc.perform(post("/api/v1/trainings")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -166,7 +166,7 @@ class TrainingControllerTest {
                 );
 
 
-        mockMvc.perform(post("/trainings")
+        mockMvc.perform(post("/api/v1/trainings")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());

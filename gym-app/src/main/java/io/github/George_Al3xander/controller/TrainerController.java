@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/trainers")
+@RequestMapping(path = "/api/v{version}/trainers")
 @RequiredArgsConstructor
 @Tag(
         name = "Trainer Management",

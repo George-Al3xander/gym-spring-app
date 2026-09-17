@@ -70,7 +70,7 @@ class AuthenticationControllerTest {
         when(jwtService.saveToken("john"))
                 .thenReturn(token);
 
-        mockMvc.perform(post("/login")
+        mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(credentials)))
                 .andExpect(status().isOk())
@@ -85,7 +85,7 @@ class AuthenticationControllerTest {
         when(authenticationService.authenticate(credentials))
                 .thenReturn(false);
 
-        mockMvc.perform(post("/login")
+        mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(credentials)))
                 .andExpect(status().isUnauthorized());
@@ -102,7 +102,7 @@ class AuthenticationControllerTest {
                         "abcdefghij"
                 );
 
-        mockMvc.perform(put("/change-password")
+        mockMvc.perform(put("/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
@@ -132,7 +132,7 @@ class AuthenticationControllerTest {
         CredentialsDTO credentials =
                 new CredentialsDTO("john", "short");
 
-        mockMvc.perform(post("/login")
+        mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(credentials)))
                 .andExpect(status().isBadRequest());
@@ -149,7 +149,7 @@ class AuthenticationControllerTest {
                         "123"
                 );
 
-        mockMvc.perform(put("/change-password")
+        mockMvc.perform(put("/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -166,7 +166,7 @@ class AuthenticationControllerTest {
                         "abcdefghij"
                 );
 
-        mockMvc.perform(put("/change-password")
+        mockMvc.perform(put("/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -178,7 +178,7 @@ class AuthenticationControllerTest {
     void logout_ShouldReturn204_AndRevokeCurrentToken() throws Exception {
         String token = "jwt-token";
 
-        mockMvc.perform(post("/logout")
+        mockMvc.perform(post("/auth/logout")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 
@@ -193,7 +193,7 @@ class AuthenticationControllerTest {
         when(jwtService.extractUsername(token))
                 .thenReturn(username);
 
-        mockMvc.perform(post("/logout-all")
+        mockMvc.perform(post("/auth/logout-all")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 

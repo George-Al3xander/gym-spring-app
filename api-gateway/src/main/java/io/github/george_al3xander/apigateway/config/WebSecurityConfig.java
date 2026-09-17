@@ -34,12 +34,12 @@ public class WebSecurityConfig {
                                         "/swagger-resources/**",
                                         "/v2/api-docs/**",
                                         "/v3/api-docs/**",
-                                        "/login"
+                                        "/auth/login"
                                 ).permitAll()
                                 .requestMatchers(
                                         HttpMethod.POST,
-                                        "/trainees",
-                                        "/trainers"
+                                        "/api/*/trainees",
+                                        "/api/*/trainers"
                                 ).permitAll()
                                 .anyRequest()
                                 .authenticated()

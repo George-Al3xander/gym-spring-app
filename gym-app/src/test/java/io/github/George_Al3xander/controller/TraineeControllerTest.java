@@ -70,7 +70,7 @@ class TraineeControllerTest {
                         "London"
                 );
 
-        mockMvc.perform(post("/trainees")
+        mockMvc.perform(post("/api/v1/trainees")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -97,7 +97,7 @@ class TraineeControllerTest {
                 .thenReturn(response);
 
 
-        mockMvc.perform(get("/trainees/john"))
+        mockMvc.perform(get("/api/v1/trainees/john"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username")
                         .value("john"));
@@ -113,7 +113,7 @@ class TraineeControllerTest {
             throws Exception {
 
 
-        mockMvc.perform(delete("/trainees/john"))
+        mockMvc.perform(delete("/api/v1/trainees/john"))
                 .andExpect(status().isNoContent());
 
 
@@ -140,7 +140,7 @@ class TraineeControllerTest {
                 ));
 
 
-        mockMvc.perform(get("/trainees/john/unassigned-trainers"))
+        mockMvc.perform(get("/api/v1/trainees/john/unassigned-trainers"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].username")
                         .value("trainer1"));
@@ -156,7 +156,7 @@ class TraineeControllerTest {
                 new ActivateUserRequest(true);
 
 
-        mockMvc.perform(patch("/trainees/john/activate")
+        mockMvc.perform(patch("/api/v1/trainees/john/activate")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNoContent());

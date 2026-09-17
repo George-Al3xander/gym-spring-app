@@ -12,14 +12,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("/auth")
 @RequiredArgsConstructor
-
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
@@ -27,16 +24,13 @@ public class AuthenticationController {
     private final BruteForceProtectionService bruteForceProtectionService;
 
     @PostMapping("/login")
-
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody CredentialsDTO credentials,
             HttpServletRequest httpRequest
     ) {
         String key = credentials.getUsername() + ":" + httpRequest.getRemoteAddr();
 
-
         if (bruteForceProtectionService.isBlocked(key)) {
-
             return ResponseEntity
                     .status(HttpStatus.TOO_MANY_REQUESTS)
                     .build();

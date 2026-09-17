@@ -57,7 +57,7 @@ class TrainingTypeControllerTest {
                 .thenReturn(List.of(cardio, strength));
 
 
-        mockMvc.perform(get("/training-types"))
+        mockMvc.perform(get("/api/v1/training-types"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()")
@@ -83,7 +83,7 @@ class TrainingTypeControllerTest {
                 .thenReturn(List.of());
 
 
-        mockMvc.perform(get("/training-types"))
+        mockMvc.perform(get("/api/v1/training-types"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()")
