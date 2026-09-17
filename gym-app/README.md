@@ -277,14 +277,14 @@ Common properties include:
 ```properties
 app.jwt.secret=${APP_JWT_SECRET}
 app.jwt.expiration=${APP_JWT_EXPIRATION}
-cors.allowed-origins=${CORS_ALLOWED_ORIGINS}
+app.cors.allowed-origins=${APP_CORS_ALLOWED_ORIGINS}
 ```
 
 The development profile provides:
 
 ```properties
 app.jwt.expiration=1h
-cors.allowed-origins=http://localhost:3000
+app.cors.allowed-origins=http://localhost:3000
 ```
 
 The JWT secret should be supplied through the `APP_JWT_SECRET` environment variable rather than committed to the
