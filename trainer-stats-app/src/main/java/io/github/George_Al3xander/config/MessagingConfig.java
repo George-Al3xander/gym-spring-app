@@ -26,7 +26,7 @@ public class MessagingConfig {
 
     private final TrainerWorkloadService trainerWorkloadService;
 
-    @Value("${correlation-id.header}")
+    @Value("${app.correlation-id.header}")
     private String correlationIdKey;
 
     @JmsListener(destination = "${app.trainer-workload.queue-name}")

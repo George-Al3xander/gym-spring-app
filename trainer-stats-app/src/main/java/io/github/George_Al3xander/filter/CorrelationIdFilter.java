@@ -14,7 +14,7 @@ import java.util.UUID;
 
 @Component
 public class CorrelationIdFilter extends OncePerRequestFilter {
-    @Value("${correlation-id.header}")
+    @Value("${app.correlation-id.header}")
     private String correlationIdKey;
 
     @Override

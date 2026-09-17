@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CorrelationInterceptor implements RequestInterceptor {
-    @Value("${correlation-id.header}")
+    @Value("${app.correlation-id.header}")
     private String correlationIdKey;
 
     @Override

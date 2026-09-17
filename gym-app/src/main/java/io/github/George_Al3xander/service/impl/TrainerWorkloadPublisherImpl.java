@@ -18,7 +18,7 @@ public class TrainerWorkloadPublisherImpl implements TrainerWorkloadPublisher {
     @Value("${app.trainer-workload.queue-name}")
     private String trainerWorkloadQueueName;
 
-    @Value("${correlation-id.header}")
+    @Value("${app.correlation-id.header}")
     private String correlationIdKey;
 
     @Override

@@ -24,7 +24,7 @@ public class MessagingConfig {
     @Value("${spring.activemq.broker.url}")
     private String brokerUrl;
 
-    @Value("${correlation-id.header}")
+    @Value("${app.correlation-id.header}")
     private String correlationIdKey;
 
     @Bean
