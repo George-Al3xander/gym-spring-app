@@ -5,10 +5,12 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
+import java.time.Duration;
 import java.util.Map;
 
 @Component
@@ -17,8 +19,12 @@ public class UsernameAuthorizationInterceptor implements HandlerInterceptor {
     private final JwtUtil jwtUtil;
     private final Counter counter;
 
-    public UsernameAuthorizationInterceptor(JwtUtil jwtUtil, MeterRegistry meterRegistry) {
-        this.jwtUtil = jwtUtil;
+    public UsernameAuthorizationInterceptor(
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration}") Duration expiration,
+            MeterRegistry meterRegistry
+    ) {
+        jwtUtil = new JwtUtil(secret, expiration);
         counter = Counter.builder("api_username_authorization_forbidden_requests")
                 .description("Number of requests rejected due to username authorization failure")
                 .register(meterRegistry);
