@@ -20,8 +20,8 @@ public class UsernameAuthorizationInterceptor implements HandlerInterceptor {
     private final Counter counter;
 
     public UsernameAuthorizationInterceptor(
-            @Value("${jwt.secret}") String secret,
-            @Value("${jwt.expiration}") Duration expiration,
+            @Value("${app.jwt.secret}") String secret,
+            @Value("${app.jwt.expiration}") Duration expiration,
             MeterRegistry meterRegistry
     ) {
         jwtUtil = new JwtUtil(secret, expiration);

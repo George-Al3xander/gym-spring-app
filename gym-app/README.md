@@ -275,19 +275,20 @@ JWT and CORS settings are configured through application properties.
 Common properties include:
 
 ```properties
-jwt.secret=${JWT_SECRET}
-jwt.expiration=${JWT_EXPIRATION}
+app.jwt.secret=${APP_JWT_SECRET}
+app.jwt.expiration=${APP_JWT_EXPIRATION}
 cors.allowed-origins=${CORS_ALLOWED_ORIGINS}
 ```
 
 The development profile provides:
 
 ```properties
-jwt.expiration=1h
+app.jwt.expiration=1h
 cors.allowed-origins=http://localhost:3000
 ```
 
-The JWT secret should be supplied through the `JWT_SECRET` environment variable rather than committed to the repository.
+The JWT secret should be supplied through the `APP_JWT_SECRET` environment variable rather than committed to the
+repository.
 
 ---
 
@@ -645,7 +646,7 @@ Responsible for:
 - revoking the current token
 - revoking all active tokens for a user
 
-JWT configuration is provided through `jwt.secret` and `jwt.expiration`.
+JWT configuration is provided through `app.jwt.secret` and `app.jwt.expiration`.
 
 ---
 
