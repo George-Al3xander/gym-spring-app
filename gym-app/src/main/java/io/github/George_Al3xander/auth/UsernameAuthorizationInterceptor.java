@@ -1,16 +1,15 @@
 package io.github.George_Al3xander.auth;
 
 import io.github.common.auth.jwt.JwtUtil;
+import io.github.common.config.JwtProperties;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
-import java.time.Duration;
 import java.util.Map;
 
 @Component
@@ -20,11 +19,10 @@ public class UsernameAuthorizationInterceptor implements HandlerInterceptor {
     private final Counter counter;
 
     public UsernameAuthorizationInterceptor(
-            @Value("${app.jwt.secret}") String secret,
-            @Value("${app.jwt.expiration}") Duration expiration,
+            JwtProperties jwtProperties,
             MeterRegistry meterRegistry
     ) {
-        jwtUtil = new JwtUtil(secret, expiration);
+        jwtUtil = new JwtUtil(jwtProperties.getSecret(), jwtProperties.getExpiration());
         counter = Counter.builder("api_username_authorization_forbidden_requests")
                 .description("Number of requests rejected due to username authorization failure")
                 .register(meterRegistry);

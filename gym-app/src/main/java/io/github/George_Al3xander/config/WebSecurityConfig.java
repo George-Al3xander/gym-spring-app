@@ -2,6 +2,7 @@ package io.github.George_Al3xander.config;
 
 import io.github.common.auth.InternalApiKeyFilter;
 import io.github.common.auth.jwt.JwtRequestFilter;
+import io.github.common.config.JwtProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -16,17 +17,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import java.time.Duration;
-
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class WebSecurityConfig {
-    @Value("${app.jwt.secret}")
-    private String secret;
 
-    @Value("${app.jwt.expiration}")
-    private Duration expiration;
+    private final JwtProperties jwtProperties;
 
     @Value("${app.internal-key.header}")
     private String internalKeyHeader;
@@ -62,7 +58,7 @@ public class WebSecurityConfig {
                         UsernamePasswordAuthenticationFilter.class
                 )
                 .addFilterBefore(
-                        new JwtRequestFilter(secret, expiration),
+                        new JwtRequestFilter(jwtProperties.getSecret(), jwtProperties.getExpiration()),
                         InternalApiKeyFilter.class
                 );
 
