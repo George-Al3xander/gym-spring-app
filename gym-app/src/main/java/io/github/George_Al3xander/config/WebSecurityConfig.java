@@ -2,9 +2,9 @@ package io.github.George_Al3xander.config;
 
 import io.github.common.auth.InternalApiKeyFilter;
 import io.github.common.auth.jwt.JwtRequestFilter;
+import io.github.common.config.InternalApiKeyProperties;
 import io.github.common.config.JwtProperties;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -23,12 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class WebSecurityConfig {
 
     private final JwtProperties jwtProperties;
-
-    @Value("${app.internal-key.header}")
-    private String internalKeyHeader;
-
-    @Value("${app.internal-key.value}")
-    private String internalKeyValue;
+    private final InternalApiKeyProperties internalApiKeyProperties;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -54,7 +49,7 @@ public class WebSecurityConfig {
                 ).sessionManagement(s -> s
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 ).addFilterBefore(
-                        new InternalApiKeyFilter(internalKeyHeader, internalKeyValue),
+                        new InternalApiKeyFilter(internalApiKeyProperties.getHeader(), internalApiKeyProperties.getValue()),
                         UsernamePasswordAuthenticationFilter.class
                 )
                 .addFilterBefore(
