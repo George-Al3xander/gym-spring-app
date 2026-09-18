@@ -1,5 +1,6 @@
 package io.github.George_Al3xander.config;
 
+import io.github.common.auth.InternalApiKeyFilter;
 import io.github.common.auth.jwt.JwtRequestFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +25,12 @@ public class WebSecurityConfig {
     @Value("${app.jwt.expiration}")
     private Duration expiration;
 
+    @Value("${app.internal-key.header}")
+    private String internalKeyHeader;
+
+    @Value("${app.internal-key.value}")
+    private String internalKeyValue;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -34,15 +41,20 @@ public class WebSecurityConfig {
                                         "/swagger-ui/**",
                                         "/swagger-resources/**",
                                         "/v2/api-docs/**",
-                                        "/v3/api-docs/**"
+                                        "/v3/api-docs/**",
+                                        "/actuator/**"
                                 ).permitAll()
                                 .anyRequest().authenticated()
                 ).sessionManagement(s ->
                         s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .addFilterBefore(
-                        new JwtRequestFilter(secret, expiration),
+                        new InternalApiKeyFilter(internalKeyHeader, internalKeyValue),
                         UsernamePasswordAuthenticationFilter.class
+                )
+                .addFilterBefore(
+                        new JwtRequestFilter(secret, expiration),
+                        InternalApiKeyFilter.class
                 );
 
         return http.build();
