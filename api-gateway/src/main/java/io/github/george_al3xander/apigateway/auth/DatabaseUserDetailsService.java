@@ -28,7 +28,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .disabled(!user.getIsActive())
-                .roles("ROLE_USER")
+                .roles("USER")
                 .build();
     }
 }
