@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
         UsernameGenerator.class,
         UserDaoImpl.class
 })
-class UsernameGeneratorTest {
+class UsernameGeneratorIT {
 
     @Autowired
     private UsernameGenerator usernameGenerator;

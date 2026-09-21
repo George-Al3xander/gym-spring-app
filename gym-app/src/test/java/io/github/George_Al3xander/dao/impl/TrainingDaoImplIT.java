@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @Import(TrainingDaoImpl.class)
-class TrainingDaoImplTest {
+class TrainingDaoImplIT {
 
     @PersistenceContext
     private EntityManager entityManager;

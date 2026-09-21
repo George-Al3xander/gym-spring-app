@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @Import(TrainingTypeDaoImpl.class)
-class TrainingTypeDaoImplTest {
+class TrainingTypeDaoImplIT {
 
     @Autowired
     private TrainingTypeDaoImpl dao;

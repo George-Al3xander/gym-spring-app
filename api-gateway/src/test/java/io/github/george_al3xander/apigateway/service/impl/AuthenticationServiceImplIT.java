@@ -21,7 +21,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
-class AuthenticationServiceImplTest {
+class AuthenticationServiceImplIT {
 
     @PersistenceContext
     private EntityManager entityManager;

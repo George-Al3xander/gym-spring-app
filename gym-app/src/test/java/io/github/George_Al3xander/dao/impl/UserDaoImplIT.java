@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @Import(UserDaoImpl.class)
-class UserDaoImplTest {
+class UserDaoImplIT {
 
     @Autowired
     private UserDaoImpl userDao;

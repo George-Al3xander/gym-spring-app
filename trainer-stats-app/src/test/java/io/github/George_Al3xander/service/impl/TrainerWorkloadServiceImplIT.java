@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataMongoTest
 @Import(TrainerWorkloadServiceImpl.class)
-class TrainerWorkloadServiceImplTestIT {
+class TrainerWorkloadServiceImplIT {
 
     @Autowired
     private TrainerWorkloadRepository trainerWorkloadRepository;
