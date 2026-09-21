@@ -13,6 +13,8 @@ import org.springframework.context.annotation.Import;
 
 import java.time.LocalDateTime;
 
+import static io.github.George_Al3xander.support.WorkloadUtils.findMonthWorkload;
+import static io.github.George_Al3xander.support.WorkloadUtils.findYearWorkload;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataMongoTest
@@ -685,36 +687,5 @@ class TrainerWorkloadServiceImplIT {
         return request;
     }
 
-    private YearWorkload findYearWorkload(
-            TrainerWorkload workload,
-            int year
-    ) {
-        return workload.getYears()
-                .stream()
-                .filter(y -> y.getYear() == year)
-                .findFirst()
-                .orElseThrow();
-    }
 
-    private MonthWorkload findMonthWorkload(
-            TrainerWorkload workload,
-            int year,
-            int month
-    ) {
-        return findMonthWorkload(
-                findYearWorkload(workload, year),
-                month
-        );
-    }
-
-    private MonthWorkload findMonthWorkload(
-            YearWorkload year,
-            int month
-    ) {
-        return year.getMonths()
-                .stream()
-                .filter(m -> m.getMonth() == month)
-                .findFirst()
-                .orElseThrow();
-    }
 }

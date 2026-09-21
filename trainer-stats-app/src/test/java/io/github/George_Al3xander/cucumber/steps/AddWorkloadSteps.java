@@ -25,6 +25,8 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
+import static io.github.George_Al3xander.support.WorkloadUtils.findMonthWorkload;
+import static io.github.George_Al3xander.support.WorkloadUtils.findYearWorkload;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -64,8 +66,8 @@ public class AddWorkloadSteps {
     @Then("the workload for trainer {string} should be {int} seconds in {int}\\/{int}")
     public void workloadAddedSuccessfully(String username, int duration, int month, int year) throws Exception {
         TrainerWorkload trainerWorkload = trainerWorkloadService.getWorkloadByTrainerUsername(username);
-        YearWorkload yearWorkload = trainerWorkload.getYears().stream().filter(y -> y.getYear() == year).findFirst().get();
-        MonthWorkload monthWorkload = yearWorkload.getMonths().stream().filter(m -> m.getMonth() == month).findFirst().get();
+        YearWorkload yearWorkload = findYearWorkload(trainerWorkload, year);
+        MonthWorkload monthWorkload = findMonthWorkload(yearWorkload, month);
 
         assertThat(monthWorkload.getTrainingSummaryDuration()).isEqualTo(duration);
         assertThat(result.getResponse().getContentAsString())
