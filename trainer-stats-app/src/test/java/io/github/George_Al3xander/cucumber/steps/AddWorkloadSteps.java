@@ -1,0 +1,116 @@
+package io.github.George_Al3xander.cucumber.steps;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import io.github.George_Al3xander.model.MonthWorkload;
+import io.github.George_Al3xander.model.TrainerWorkload;
+import io.github.George_Al3xander.model.YearWorkload;
+import io.github.George_Al3xander.service.TrainerWorkloadService;
+import io.github.common.config.InternalApiKeyProperties;
+import io.github.common.dto.trainer.TrainerWorkloadRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+public class AddWorkloadSteps {
+    @Autowired
+    private MockMvc mockMvc;
+    private MvcResult result;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private InternalApiKeyProperties apiKeyProperties;
+
+    @Autowired
+    private TrainerWorkloadService trainerWorkloadService;
+
+    @Given("trainer {string} has no workload for {monthYear}")
+    public void trainerHasNoWorkload(String username, LocalDate date) {
+        //TODO: add deletion for the complex date date
+        assertThrows(RuntimeException.class, () -> trainerWorkloadService.getWorkloadByTrainerUsername(username));
+    }
+
+    @When("I add a workload of {int} seconds for trainer {string} in {monthYear}")
+    public void addWorkload(int duration, String username, LocalDate date) throws Exception {
+        TrainerWorkloadRequest request = generateWorkloadRequest(username, date, duration);
+
+        result = mockMvc.perform(
+                        baseRequest(post("/trainer/workload")
+                                .content(objectMapper.writeValueAsString(request)))
+                )
+                .andReturn();
+    }
+
+    @Then("the workload for trainer {string} should be {int} seconds in {int}\\/{int}")
+    public void workloadAddedSuccessfully(String username, int duration, int month, int year) throws Exception {
+        TrainerWorkload trainerWorkload = trainerWorkloadService.getWorkloadByTrainerUsername(username);
+        YearWorkload yearWorkload = trainerWorkload.getYears().stream().filter(y -> y.getYear() == year).findFirst().get();
+        MonthWorkload monthWorkload = yearWorkload.getMonths().stream().filter(m -> m.getMonth() == month).findFirst().get();
+
+        assertThat(monthWorkload.getTrainingSummaryDuration()).isEqualTo(duration);
+        assertThat(result.getResponse().getContentAsString())
+                .isNotNull();
+    }
+
+    @Then("the response status should be {int}")
+    public void checkStatus(int statusCode) {
+        assertThat(result.getResponse().getStatus())
+                .isEqualTo(statusCode);
+    }
+
+    @Given("trainer {string} has a workload of {int} seconds for {monthYear}")
+    public void trainerHasWorkload(String username, int duration, LocalDate date) {
+        TrainerWorkloadRequest workloadRequest = generateWorkloadRequest(username, date, duration);
+        trainerWorkloadService.handleTraining(workloadRequest);
+        //TODO: add asserts to check if it's been created
+    }
+
+
+    private RequestBuilder baseRequest(MockHttpServletRequestBuilder builder) {
+        Authentication authentication =
+                new UsernamePasswordAuthenticationToken(
+                        "tester",
+                        null,
+                        List.of(new SimpleGrantedAuthority("INTERNAL_SERVICE"))
+                );
+
+
+        return builder
+                .header(apiKeyProperties.getHeader(), apiKeyProperties.getValue())
+                .with(authentication(authentication))
+                .contentType(MediaType.APPLICATION_JSON);
+    }
+
+    private static TrainerWorkloadRequest generateWorkloadRequest(String username, LocalDate date, int duration) {
+        return new TrainerWorkloadRequest(
+                "some-id",
+                username,
+                "John",
+                "Doe",
+                true,
+                LocalDateTime.of(date, LocalTime.of(0, 0)),
+                duration,
+                TrainerWorkloadRequest.ActionType.ADD
+        );
+    }
+}
