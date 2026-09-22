@@ -126,7 +126,7 @@ public class TrainerController {
     public ResponseEntity<List<TrainerTrainingResponse>> getTrainings(
             @Parameter(description = "Trainer username")
             @PathVariable String username,
-            @ParameterObject @ModelAttribute TrainingFilter trainingFilter
+            @ParameterObject @Valid @ModelAttribute TrainingFilter trainingFilter
     ) {
 
         return ResponseEntity.ok(
