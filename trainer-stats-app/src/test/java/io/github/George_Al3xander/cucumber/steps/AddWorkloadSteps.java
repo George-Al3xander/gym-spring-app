@@ -34,7 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+
 public class AddWorkloadSteps {
+
     @Autowired
     private MockMvc mockMvc;
     private MvcResult result;
@@ -87,7 +89,6 @@ public class AddWorkloadSteps {
         }
     }
 
-
     @When("I add a workload of {int} seconds for trainer {string} in {monthYear}")
     public void addWorkload(int duration, String username, LocalDate date) throws Exception {
         TrainerWorkloadRequest request = generateWorkloadRequest(username, date, duration);
@@ -95,6 +96,18 @@ public class AddWorkloadSteps {
         result = mockMvc.perform(
                         baseRequest(post("/trainer/workload")
                                 .content(objectMapper.writeValueAsString(request)))
+                )
+                .andReturn();
+    }
+
+    @When("I add a workload of {int} seconds for trainer {string} in {monthYear} without authentication")
+    public void addWorkloadWithoutAuth(int duration, String username, LocalDate date) throws Exception {
+        TrainerWorkloadRequest request = generateWorkloadRequest(username, date, duration);
+
+        result = mockMvc.perform(
+                        post("/trainer/workload")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(request))
                 )
                 .andReturn();
     }
@@ -116,6 +129,26 @@ public class AddWorkloadSteps {
                 .isEqualTo(statusCode);
     }
 
+    @Then("trainer {string} should have no workload for {monthYear}")
+    public void verifyNoWorkload(String username, LocalDate date) {
+        try {
+            TrainerWorkload trainerWorkload =
+                    trainerWorkloadService.getWorkloadByTrainerUsername(username);
+
+            boolean monthExists = trainerWorkload.getYears().stream()
+                    .filter(year -> year.getYear() == date.getYear())
+                    .flatMap(year -> year.getMonths().stream())
+                    .anyMatch(month -> month.getMonth() == date.getMonthValue());
+
+            assertThat(monthExists)
+                    .as("Expected no workload entry for %s in %d/%d",
+                            username, date.getMonthValue(), date.getYear())
+                    .isFalse();
+
+        } catch (RuntimeException ignored) {
+        }
+    }
+
     @Given("trainer {string} has a workload of {int} seconds for {monthYear}")
     public void trainerHasWorkload(String username, int duration, LocalDate date) {
         TrainerWorkloadRequest workloadRequest =
@@ -134,9 +167,7 @@ public class AddWorkloadSteps {
         MonthWorkload monthWorkload = findMonthWorkload(yearWorkload, date.getMonthValue());
 
         assertEquals(duration, monthWorkload.getTrainingSummaryDuration());
-
     }
-
 
     private RequestBuilder baseRequest(MockHttpServletRequestBuilder builder) {
         Authentication authentication =
@@ -145,7 +176,6 @@ public class AddWorkloadSteps {
                         null,
                         List.of(new SimpleGrantedAuthority("INTERNAL_SERVICE"))
                 );
-
 
         return builder
                 .header(apiKeyProperties.getHeader(), apiKeyProperties.getValue())
