@@ -7,7 +7,10 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.github.George_Al3xander.dao.TrainingTypeDao;
-import io.github.George_Al3xander.dto.trainee.*;
+import io.github.George_Al3xander.dto.trainee.TraineeProfileResponse;
+import io.github.George_Al3xander.dto.trainee.TraineeRegistrationRequest;
+import io.github.George_Al3xander.dto.trainee.UpdateTraineeRequest;
+import io.github.George_Al3xander.dto.trainee.UpdateTraineeTrainerListRequest;
 import io.github.George_Al3xander.dto.trainer.TrainerSummaryResponse;
 import io.github.George_Al3xander.dto.user.ActivateUserRequest;
 import io.github.George_Al3xander.model.Trainee;
@@ -26,19 +29,18 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
 
 public class ManageTraineeSteps {
 
@@ -63,16 +65,14 @@ public class ManageTraineeSteps {
     @Autowired
     private TrainingTypeDao trainingTypeDao;
 
-    private MvcResult result;
-    private final Map<String, TrainingType> trainingTypes = new HashMap<>();
-    private String lastRegisteredUsername;
-    private String lastRegisteredPassword;
+    @Autowired
+    private GymApiTestContext context;
 
     @Given("a training type {string} exists")
     public void createTrainingType(String name) {
         TrainingType type = new TrainingType();
         type.setTrainingTypeName(name);
-        trainingTypes.put(name, trainingTypeDao.save(type));
+        context.getTrainingTypesByName().put(name, trainingTypeDao.save(type));
     }
 
     @Given("trainer {string} {string} specializing in {string} is registered with username {string}")
@@ -81,7 +81,7 @@ public class ManageTraineeSteps {
         trainer.setFirstName(firstName);
         trainer.setLastName(lastName);
         trainer.setIsActive(true);
-        trainer.setSpecialization(trainingTypes.get(specialization));
+        trainer.setSpecialization(context.getTrainingTypesByName().get(specialization));
 
         trainerService.saveTrainer(trainer);
 
@@ -127,7 +127,7 @@ public class ManageTraineeSteps {
     ) {
         Training training = new Training();
         training.setTrainingName(trainingName);
-        training.setTrainingType(trainingTypes.get(trainingType));
+        training.setTrainingType(context.getTrainingTypesByName().get(trainingType));
         training.setTrainingDate(LocalDateTime.parse(date));
         training.setDurationSeconds(duration);
         training.setTrainee(traineeService.getTraineeByUsername(traineeUsername));
@@ -172,21 +172,23 @@ public class ManageTraineeSteps {
         request.setFirstName("No");
         request.setLastName("Auth");
 
-        result = mockMvc.perform(
-                        post("/api/v1/trainees")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(request))
-                )
-                .andReturn();
+        context.setResult(
+                mockMvc.perform(
+                                post("/api/v1/trainees")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(objectMapper.writeValueAsString(request))
+                        )
+                        .andReturn()
+        );
     }
 
     private void captureCredentialsIfPresent() throws Exception {
-        if (result.getResponse().getStatus() == 200) {
+        if (context.getResult().getResponse().getStatus() == 200) {
             CredentialsDTO credentials = objectMapper.readValue(
-                    result.getResponse().getContentAsString(), CredentialsDTO.class
+                    context.getResult().getResponse().getContentAsString(), CredentialsDTO.class
             );
-            lastRegisteredUsername = credentials.getUsername();
-            lastRegisteredPassword = credentials.getPassword();
+            context.setLastRegisteredUsername(credentials.getUsername());
+            context.setLastRegisteredPassword(credentials.getPassword());
         }
     }
 
@@ -197,16 +199,16 @@ public class ManageTraineeSteps {
 
     @When("I request the profile for trainee {string} without providing the internal API key")
     public void getTraineeProfileWithoutApiKey(String username) throws Exception {
-        result = mockMvc.perform(get("/api/v1/trainees/{username}", username)).andReturn();
+        context.setResult(mockMvc.perform(get("/api/v1/trainees/{username}", username)).andReturn());
     }
 
     @Then("I should be able to retrieve the newly registered trainee's profile with first name {string} and last name {string}")
     public void retrieveRegisteredProfile(String firstName, String lastName) throws Exception {
-        assertThat(lastRegisteredUsername).isNotBlank();
+        assertThat(context.getLastRegisteredUsername()).isNotBlank();
 
-        performAuthenticated(get("/api/v1/trainees/{username}", lastRegisteredUsername));
+        performAuthenticated(get("/api/v1/trainees/{username}", context.getLastRegisteredUsername()));
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        assertThat(context.getResult().getResponse().getStatus()).isEqualTo(200);
 
         TraineeProfileResponse profile = readResponse(TraineeProfileResponse.class);
         assertThat(profile.getFirstName()).isEqualTo(firstName);
@@ -312,30 +314,30 @@ public class ManageTraineeSteps {
     @Then("the trainings response should contain {int} training")
     @Then("the trainings response should contain {int} trainings")
     public void verifyTrainingsCount(int count) throws Exception {
-        List<TraineeTrainingResponse> trainings = readResponseList(TraineeTrainingResponse.class);
+        List<Map<String, Object>> trainings = readResponseListAsMaps();
         assertThat(trainings).hasSize(count);
     }
 
     @Then("the trainings response should contain a training named {string}")
     public void verifyTrainingsContainsName(String name) throws Exception {
-        List<TraineeTrainingResponse> trainings = readResponseList(TraineeTrainingResponse.class);
-        assertThat(trainings).extracting(TraineeTrainingResponse::getTrainingName).contains(name);
+        List<Map<String, Object>> trainings = readResponseListAsMaps();
+        assertThat(trainings).extracting(t -> t.get("trainingName")).contains(name);
     }
 
     @Then("the response status should be {int}")
     public void checkStatus(int statusCode) {
-        assertThat(result.getResponse().getStatus()).isEqualTo(statusCode);
+        assertThat(context.getResult().getResponse().getStatus()).isEqualTo(statusCode);
     }
 
     @Then("the response should contain error message {string}")
     public void checkErrorMessage(String expectedMessage) throws Exception {
-        assertThat(result.getResponse().getContentAsString()).contains(expectedMessage);
+        assertThat(context.getResult().getResponse().getContentAsString()).contains(expectedMessage);
     }
 
     @Then("the response should contain a validation error for field {string}")
     public void checkValidationErrorField(String field) throws Exception {
         Map<String, String> errors = objectMapper.readValue(
-                result.getResponse().getContentAsString(), new TypeReference<>() {
+                context.getResult().getResponse().getContentAsString(), new TypeReference<>() {
                 }
         );
         assertThat(errors).containsKey(field);
@@ -360,23 +362,32 @@ public class ManageTraineeSteps {
                 "tester", null, List.of(new SimpleGrantedAuthority("INTERNAL_SERVICE"))
         );
 
-        result = mockMvc.perform(
-                        builder
-                                .header(apiKeyProperties.getHeader(), apiKeyProperties.getValue())
-                                .with(SecurityMockMvcRequestPostProcessors.authentication(authentication))
-                                .contentType(MediaType.APPLICATION_JSON)
-                )
-                .andReturn();
+        context.setResult(
+                mockMvc.perform(
+                                builder
+                                        .header(apiKeyProperties.getHeader(), apiKeyProperties.getValue())
+                                        .with(SecurityMockMvcRequestPostProcessors.authentication(authentication))
+                                        .contentType(MediaType.APPLICATION_JSON)
+                        )
+                        .andReturn()
+        );
     }
 
     private <T> T readResponse(Class<T> type) throws Exception {
-        return objectMapper.readValue(result.getResponse().getContentAsString(), type);
+        return objectMapper.readValue(context.getResult().getResponse().getContentAsString(), type);
     }
 
     private <T> List<T> readResponseList(Class<T> type) throws Exception {
         return objectMapper.readValue(
-                result.getResponse().getContentAsString(),
+                context.getResult().getResponse().getContentAsString(),
                 objectMapper.getTypeFactory().constructCollectionType(List.class, type)
+        );
+    }
+
+    private List<Map<String, Object>> readResponseListAsMaps() throws Exception {
+        return objectMapper.readValue(
+                context.getResult().getResponse().getContentAsString(), new TypeReference<>() {
+                }
         );
     }
 }
