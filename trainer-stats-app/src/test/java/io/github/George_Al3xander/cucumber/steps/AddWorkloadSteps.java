@@ -7,6 +7,7 @@ import io.cucumber.java.en.When;
 import io.github.George_Al3xander.model.MonthWorkload;
 import io.github.George_Al3xander.model.TrainerWorkload;
 import io.github.George_Al3xander.model.YearWorkload;
+import io.github.George_Al3xander.repository.TrainerWorkloadRepository;
 import io.github.George_Al3xander.service.TrainerWorkloadService;
 import io.github.common.config.InternalApiKeyProperties;
 import io.github.common.dto.trainer.TrainerWorkloadRequest;
@@ -28,7 +29,8 @@ import java.util.List;
 import static io.github.George_Al3xander.support.WorkloadUtils.findMonthWorkload;
 import static io.github.George_Al3xander.support.WorkloadUtils.findYearWorkload;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -44,13 +46,47 @@ public class AddWorkloadSteps {
     private InternalApiKeyProperties apiKeyProperties;
 
     @Autowired
+    private TrainerWorkloadRepository trainerWorkloadRepository;
+
+    @Autowired
     private TrainerWorkloadService trainerWorkloadService;
 
     @Given("trainer {string} has no workload for {monthYear}")
     public void trainerHasNoWorkload(String username, LocalDate date) {
-        //TODO: add deletion for the complex date date
-        assertThrows(RuntimeException.class, () -> trainerWorkloadService.getWorkloadByTrainerUsername(username));
+        try {
+            TrainerWorkload trainerWorkload =
+                    trainerWorkloadService.getWorkloadByTrainerUsername(username);
+
+            YearWorkload yearWorkload = findYearWorkload(trainerWorkload, date.getYear());
+
+            List<MonthWorkload> remainingMonths = yearWorkload.getMonths()
+                    .stream()
+                    .filter(month -> month.getMonth() != date.getMonthValue())
+                    .toList();
+
+            yearWorkload.setMonths(remainingMonths);
+
+            List<YearWorkload> remainingYears = trainerWorkload.getYears()
+                    .stream()
+                    .filter(year -> !year.equals(yearWorkload))
+                    .toList();
+
+            if (!remainingMonths.isEmpty()) {
+                remainingYears = trainerWorkload.getYears();
+            }
+
+            trainerWorkload.setYears(remainingYears);
+
+            if (remainingYears.isEmpty()) {
+                trainerWorkloadRepository.delete(trainerWorkload);
+            } else {
+                trainerWorkloadRepository.save(trainerWorkload);
+            }
+
+        } catch (RuntimeException ignored) {
+        }
     }
+
 
     @When("I add a workload of {int} seconds for trainer {string} in {monthYear}")
     public void addWorkload(int duration, String username, LocalDate date) throws Exception {
@@ -82,9 +118,23 @@ public class AddWorkloadSteps {
 
     @Given("trainer {string} has a workload of {int} seconds for {monthYear}")
     public void trainerHasWorkload(String username, int duration, LocalDate date) {
-        TrainerWorkloadRequest workloadRequest = generateWorkloadRequest(username, date, duration);
+        TrainerWorkloadRequest workloadRequest =
+                generateWorkloadRequest(username, date, duration);
+
         trainerWorkloadService.handleTraining(workloadRequest);
-        //TODO: add asserts to check if it's been created
+
+        TrainerWorkload trainerWorkload =
+                trainerWorkloadService.getWorkloadByTrainerUsername(username);
+
+        YearWorkload yearWorkload =
+                findYearWorkload(trainerWorkload, date.getYear());
+
+        assertNotNull(yearWorkload);
+
+        MonthWorkload monthWorkload = findMonthWorkload(yearWorkload, date.getMonthValue());
+
+        assertEquals(duration, monthWorkload.getTrainingSummaryDuration());
+
     }
 
 
