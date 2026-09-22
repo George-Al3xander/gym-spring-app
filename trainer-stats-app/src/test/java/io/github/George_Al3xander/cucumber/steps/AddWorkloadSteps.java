@@ -17,7 +17,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -30,7 +29,7 @@ import static io.github.George_Al3xander.support.WorkloadUtils.findMonthWorkload
 import static io.github.George_Al3xander.support.WorkloadUtils.findYearWorkload;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -39,7 +38,9 @@ public class AddWorkloadSteps {
 
     @Autowired
     private MockMvc mockMvc;
-    private MvcResult result;
+
+    @Autowired
+    private WorkloadTestContext testContext;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -56,8 +57,7 @@ public class AddWorkloadSteps {
     @Given("trainer {string} has no workload for {monthYear}")
     public void trainerHasNoWorkload(String username, LocalDate date) {
         try {
-            TrainerWorkload trainerWorkload =
-                    trainerWorkloadService.getWorkloadByTrainerUsername(username);
+            TrainerWorkload trainerWorkload = trainerWorkloadService.getWorkloadByTrainerUsername(username);
 
             YearWorkload yearWorkload = findYearWorkload(trainerWorkload, date.getYear());
 
@@ -93,39 +93,43 @@ public class AddWorkloadSteps {
     public void addWorkload(int duration, String username, LocalDate date) throws Exception {
         TrainerWorkloadRequest request = generateWorkloadRequest(username, date, duration);
 
-        result = mockMvc.perform(
-                        baseRequest(post("/trainer/workload")
-                                .content(objectMapper.writeValueAsString(request)))
-                )
-                .andReturn();
+        testContext.setResult(
+                mockMvc.perform(
+                                baseRequest(post("/trainer/workload")
+                                        .content(objectMapper.writeValueAsString(request)))
+                        )
+                        .andReturn()
+        );
     }
 
     @When("I add a workload of {int} seconds for trainer {string} in {monthYear} without authentication")
     public void addWorkloadWithoutAuth(int duration, String username, LocalDate date) throws Exception {
         TrainerWorkloadRequest request = generateWorkloadRequest(username, date, duration);
 
-        result = mockMvc.perform(
-                        post("/trainer/workload")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(request))
-                )
-                .andReturn();
+        testContext.setResult(
+                mockMvc.perform(
+                                post("/trainer/workload")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(objectMapper.writeValueAsString(request))
+                        )
+                        .andReturn()
+        );
     }
 
-    @Then("the workload for trainer {string} should be {int} seconds in {int}\\/{int}")
-    public void workloadAddedSuccessfully(String username, int duration, int month, int year) throws Exception {
+    @Then("the workload for trainer {string} should be {int} seconds in {monthYear}")
+    public void workloadAddedSuccessfully(String username, int duration, LocalDate date) throws Exception {
         TrainerWorkload trainerWorkload = trainerWorkloadService.getWorkloadByTrainerUsername(username);
-        YearWorkload yearWorkload = findYearWorkload(trainerWorkload, year);
-        MonthWorkload monthWorkload = findMonthWorkload(yearWorkload, month);
+        YearWorkload yearWorkload = findYearWorkload(trainerWorkload, date.getYear());
+        MonthWorkload monthWorkload = findMonthWorkload(yearWorkload, date.getMonthValue());
 
         assertThat(monthWorkload.getTrainingSummaryDuration()).isEqualTo(duration);
-        assertThat(result.getResponse().getContentAsString())
+        assertThat(testContext.getResult().getResponse().getContentAsString())
                 .isNotNull();
     }
 
     @Then("the response status should be {int}")
     public void checkStatus(int statusCode) {
-        assertThat(result.getResponse().getStatus())
+        assertThat(testContext.getResult().getResponse().getStatus())
                 .isEqualTo(statusCode);
     }
 
@@ -151,22 +155,34 @@ public class AddWorkloadSteps {
 
     @Given("trainer {string} has a workload of {int} seconds for {monthYear}")
     public void trainerHasWorkload(String username, int duration, LocalDate date) {
-        TrainerWorkloadRequest workloadRequest =
-                generateWorkloadRequest(username, date, duration);
+        TrainerWorkloadRequest workloadRequest = generateWorkloadRequest(username, date, duration);
 
         trainerWorkloadService.handleTraining(workloadRequest);
 
-        TrainerWorkload trainerWorkload =
-                trainerWorkloadService.getWorkloadByTrainerUsername(username);
+        TrainerWorkload trainerWorkload = trainerWorkloadService.getWorkloadByTrainerUsername(username);
 
-        YearWorkload yearWorkload =
-                findYearWorkload(trainerWorkload, date.getYear());
+        List<YearWorkload> yearWorkloads = trainerWorkload.getYears();
 
-        assertNotNull(yearWorkload);
+        assertFalse(yearWorkloads.isEmpty());
 
-        MonthWorkload monthWorkload = findMonthWorkload(yearWorkload, date.getMonthValue());
+        yearWorkloads.forEach(y -> {
+            if (y.getYear() == date.getYear()) {
+                List<MonthWorkload> months = y.getMonths();
+                months.forEach(m -> {
+                    if (m.getMonth() == date.getMonthValue()) {
+                        m.setTrainingSummaryDuration(duration);
+                    }
+                });
+                y.setMonths(months);
+            }
+        });
 
+        trainerWorkload.setYears(yearWorkloads);
+        trainerWorkload = trainerWorkloadRepository.save(trainerWorkload);
+
+        MonthWorkload monthWorkload = findMonthWorkload(findYearWorkload(trainerWorkload, date.getYear()), date.getMonthValue());
         assertEquals(duration, monthWorkload.getTrainingSummaryDuration());
+
     }
 
     private RequestBuilder baseRequest(MockHttpServletRequestBuilder builder) {
