@@ -404,6 +404,7 @@ class GymFacadeImplTest {
         AddTrainingRequest request = new AddTrainingRequest();
         request.setTrainerUsername(TRAINER_USERNAME);
         request.setTraineeUsername(TRAINEE_USERNAME);
+        request.setTrainingTypeId(1L);
 
         Training mappedTraining = mock(Training.class);
         when(trainingMapper.toTraining(request)).thenReturn(mappedTraining);
@@ -418,6 +419,9 @@ class GymFacadeImplTest {
 
         Trainee trainee = mock(Trainee.class);
         when(traineeService.getTraineeByUsername(TRAINEE_USERNAME)).thenReturn(trainee);
+
+        TrainingType trainingType = mock(TrainingType.class);
+        when(trainingTypeDao.findById(anyLong())).thenReturn(Optional.of(trainingType));
 
         Training savedTraining = mock(Training.class);
         when(trainingService.saveTraining(mappedTraining)).thenReturn(savedTraining);

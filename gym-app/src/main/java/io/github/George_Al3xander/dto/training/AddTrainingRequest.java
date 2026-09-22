@@ -28,4 +28,7 @@ public class AddTrainingRequest {
 
     @Positive
     private int durationSeconds;
+
+    @Positive
+    private Long trainingTypeId;
 }

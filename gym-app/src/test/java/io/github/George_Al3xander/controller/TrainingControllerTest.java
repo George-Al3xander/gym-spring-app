@@ -57,7 +57,7 @@ class TrainingControllerTest {
                         "trainer1",
                         "Cardio",
                         LocalDateTime.now(),
-                        3600
+                        3600, 1L
                 );
 
 
@@ -78,7 +78,7 @@ class TrainingControllerTest {
                         "trainer1",
                         "Cardio",
                         LocalDateTime.now(),
-                        3600
+                        3600, 1L
                 );
 
 
@@ -99,7 +99,7 @@ class TrainingControllerTest {
                         "",
                         "Cardio",
                         LocalDateTime.now(),
-                        3600
+                        3600, 1L
                 );
 
 
@@ -120,7 +120,7 @@ class TrainingControllerTest {
                         "trainer1",
                         "",
                         LocalDateTime.now(),
-                        3600
+                        3600, 1L
                 );
 
 
@@ -141,7 +141,8 @@ class TrainingControllerTest {
                         "trainer1",
                         "Cardio",
                         LocalDateTime.now(),
-                        -10
+                        -10,
+                        1L
                 );
 
 
@@ -162,7 +163,7 @@ class TrainingControllerTest {
                         "trainer1",
                         "Cardio",
                         null,
-                        3600
+                        3600, 1L
                 );
 
 

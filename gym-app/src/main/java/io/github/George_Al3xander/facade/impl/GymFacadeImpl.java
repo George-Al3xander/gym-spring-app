@@ -164,7 +164,7 @@ public class GymFacadeImpl implements GymFacade {
         Trainee trainee = traineeService.getTraineeByUsername(request.getTraineeUsername());
         training.setTrainee(trainee);
 
-        training.setTrainingType(training.getTrainingType());
+        training.setTrainingType(getTrainingTypeById(request.getTrainingTypeId()));
 
         trainerWorkloadPublisher.publish(training);
 
