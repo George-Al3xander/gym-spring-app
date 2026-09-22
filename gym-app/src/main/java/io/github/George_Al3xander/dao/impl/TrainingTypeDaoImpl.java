@@ -6,12 +6,14 @@ import io.github.George_Al3xander.model.TrainingType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@Transactional
 public class TrainingTypeDaoImpl implements TrainingTypeDao {
     @PersistenceContext
     private EntityManager entityManager;
