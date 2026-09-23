@@ -428,13 +428,13 @@ class GymFacadeImplTest {
 
         doNothing()
                 .when(trainerWorkloadPublisher)
-                .publish(any(Training.class));
+                .publishWithCircuitBreaker(any(Training.class));
 
         Training result = gymFacade.addTraining(request);
 
         verify(mappedTraining).setTrainer(trainer);
         verify(mappedTraining).setTrainee(trainee);
-        verify(trainerWorkloadPublisher).publish(any(Training.class));
+        verify(trainerWorkloadPublisher).publishWithCircuitBreaker(any(Training.class));
         verify(trainingService).saveTraining(mappedTraining);
 
         assertEquals(savedTraining, result);

@@ -26,9 +26,11 @@ public class AddTrainingRequest {
     @NotNull
     private LocalDateTime trainingDate;
 
+    @NotNull
     @Positive
     private int durationSeconds;
 
+    @NotNull
     @Positive
     private Long trainingTypeId;
 }
