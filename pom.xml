@@ -19,6 +19,7 @@
         <module>trainer-stats-app</module>
         <module>eureka-server</module>
         <module>api-gateway</module>
+        <module>integration-tests</module>
     </modules>
 
     <dependencies>
