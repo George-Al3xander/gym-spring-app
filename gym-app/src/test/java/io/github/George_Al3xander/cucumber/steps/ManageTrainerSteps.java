@@ -43,8 +43,6 @@ public class ManageTrainerSteps {
     @Autowired
     private GymApiTestContext context;
 
-    // -------------------- Registration --------------------
-
     @When("I register a trainer with first name {string}, last name {string}, specializing in {string}")
     public void registerTrainer(String firstName, String lastName, String specialization) throws Exception {
         TrainerRegistrationRequest request = new TrainerRegistrationRequest();
@@ -115,8 +113,6 @@ public class ManageTrainerSteps {
         }
     }
 
-    // -------------------- Profile retrieval --------------------
-
     @When("I request the profile for trainer {string}")
     public void getTrainerProfile(String username) throws Exception {
         performAuthenticated(get("/api/v1/trainers/{username}", username));
@@ -159,8 +155,6 @@ public class ManageTrainerSteps {
         assertThat(profile.getTrainees()).extracting(TraineeSummaryResponse::getUsername).contains(username);
     }
 
-    // -------------------- Profile update --------------------
-
     @When("I update trainer {string} with first name {string}, last name {string} and active status {string}")
     public void updateTrainer(String username, String firstName, String lastName, String active) throws Exception {
         UpdateTrainerRequest request = new UpdateTrainerRequest();
@@ -180,8 +174,6 @@ public class ManageTrainerSteps {
         performAuthenticated(put("/api/v1/trainers/{username}", username).content(objectMapper.writeValueAsString(request)));
     }
 
-    // -------------------- Activation --------------------
-
     @When("I set the active status of trainer {string} to {string}")
     public void setActiveStatus(String username, String active) throws Exception {
         ActivateUserRequest request = new ActivateUserRequest(Boolean.parseBoolean(active));
@@ -199,8 +191,6 @@ public class ManageTrainerSteps {
         assertThat(trainerService.getTrainerByUsername(username).getIsActive()).isFalse();
     }
 
-    // -------------------- Training history --------------------
-
     @When("I request trainings for trainer {string} from {string} to {string}")
     public void getTrainingsInRange(String username, String from, String to) throws Exception {
         performAuthenticated(
@@ -217,8 +207,6 @@ public class ManageTrainerSteps {
                         .param("traineeFirstName", traineeFirstName)
         );
     }
-
-    // -------------------- Helpers --------------------
 
     private void performAuthenticated(MockHttpServletRequestBuilder builder) throws Exception {
         Authentication authentication = new UsernamePasswordAuthenticationToken(
