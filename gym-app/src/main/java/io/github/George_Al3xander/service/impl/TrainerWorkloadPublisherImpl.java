@@ -1,6 +1,5 @@
 package io.github.George_Al3xander.service.impl;
 
-import io.github.George_Al3xander.dto.training.AddTrainingRequest;
 import io.github.George_Al3xander.model.Trainer;
 import io.github.George_Al3xander.model.Training;
 import io.github.George_Al3xander.service.TrainerWorkloadPublisher;
@@ -51,12 +50,12 @@ public class TrainerWorkloadPublisherImpl implements TrainerWorkloadPublisher {
         publish(training);
     }
 
-    private void addTrainingFallback(AddTrainingRequest request, Throwable exception) {
+    private void addTrainingFallback(Training training, Throwable exception) {
         log.warn(
                 "Trainer Stats service is unavailable while adding training. " +
                         "Falling back. trainerUsername={}, traineeUsername={}, cause={}",
-                request.getTrainerUsername(),
-                request.getTraineeUsername(),
+                training.getTrainer().getUsername(),
+                training.getTrainee().getUsername(),
                 exception.getMessage(),
                 exception
         );
