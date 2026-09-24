@@ -1,4 +1,4 @@
-package io.github.george_al3xander.integrationtests;
+package io.github.george_al3xander.integration;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
