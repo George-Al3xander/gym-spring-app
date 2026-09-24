@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface TrainerWorkloadRepository extends MongoRepository<TrainerWorkload, Long> {
+public interface TrainerWorkloadRepository extends MongoRepository<TrainerWorkload, String> {
     Optional<TrainerWorkload> findByTrainerUsername(String trainerUsername);
 }
