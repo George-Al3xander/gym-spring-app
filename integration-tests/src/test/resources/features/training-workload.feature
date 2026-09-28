@@ -14,7 +14,7 @@ Feature: Training workload integration
   Scenario: Successfully adding a training publishes workload to Trainer Stats service
     When the trainee "jane.doe" books a training with the trainer "john.doe" for 3600 seconds
     Then the training should be created successfully in the Gym service
-    And the trainer's "john.doe" workload should eventually be recorded in the Trainer Stats service
+    And the trainer's "john.doe" workload of 3600 seconds should eventually be recorded in the Trainer Stats service
 
   Scenario: Adding training with non-existent trainer fails with 404
     When the trainee "jane.doe" books a training with a non-existent trainer "ghost.trainer"

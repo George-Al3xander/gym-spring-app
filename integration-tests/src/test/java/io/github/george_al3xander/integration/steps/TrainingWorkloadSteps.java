@@ -65,8 +65,6 @@ public class TrainingWorkloadSteps {
     private static MongoClient mongoClient;
 
     private int responseStatus;
-    private static int expectedDuration;
-    private static int expectedYear;
 
     @BeforeAll
     public static void startEnvironment() throws Exception {
@@ -206,9 +204,6 @@ public class TrainingWorkloadSteps {
 
     @Then("Trainer Stats records {int} seconds for trainer {string} in March {int}")
     public void workloadIsUpdated(int duration, String trainerUsername, int year) {
-        assertEquals(duration, expectedDuration);
-        assertEquals(year, expectedYear);
-
         MongoCollection<Document> collection = mongoClient
                 .getDatabase("trainer_stats")
                 .getCollection("trainer_workloads");
@@ -292,8 +287,11 @@ public class TrainingWorkloadSteps {
         assertEquals(expectedStatus, responseStatus);
     }
 
-    @Then("the trainer's {string} workload should eventually be recorded in the Trainer Stats service")
-    public void trainerWorkloadShouldEventuallyBeRecorded(String trainerUsername) {
+    @Then("the trainer's {string} workload of {int} seconds should eventually be recorded in the Trainer Stats service")
+    public void trainerWorkloadShouldEventuallyBeRecorded(
+            String trainerUsername,
+            int duration
+    ) {
         MongoCollection<Document> collection = mongoClient
                 .getDatabase("trainer_stats")
                 .getCollection("trainer_workloads");
@@ -326,7 +324,7 @@ public class TrainingWorkloadSteps {
 
                     assertNotNull(march, "March workload was not recorded");
                     assertEquals(
-                            expectedDuration,
+                            duration,
                             march.getInteger("trainingSummaryDuration")
                     );
                 });
@@ -379,9 +377,6 @@ public class TrainingWorkloadSteps {
                 .when()
                 .post("http://localhost:" + GYM_PORT + "/api/v1/trainings")
                 .statusCode();
-
-        expectedDuration = duration;
-        expectedYear = 2025;
     }
 
     private static long findOrCreateCardioType(Connection connection) throws Exception {
