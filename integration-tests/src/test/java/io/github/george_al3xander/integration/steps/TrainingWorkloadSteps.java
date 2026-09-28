@@ -5,7 +5,6 @@ import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import io.cucumber.java.AfterAll;
-import io.cucumber.java.Before;
 import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -40,9 +39,6 @@ public class TrainingWorkloadSteps {
     private static final String INTERNAL_KEY = "integration-test-key";
     private static final String CORRELATION_HEADER = "X-Correlation-ID";
 
-    private static final String TRAINER_USERNAME = "integration.trainer";
-    private static final String TRAINEE_USERNAME = "integration.trainee";
-
     private static final int GYM_PORT = 18081;
     private static final int TRAINER_STATS_PORT = 18082;
 
@@ -69,13 +65,8 @@ public class TrainingWorkloadSteps {
     private static MongoClient mongoClient;
 
     private int responseStatus;
-
-    @Before
-    public void cleanMongo() {
-        mongoClient
-                .getDatabase("trainer_stats")
-                .drop();
-    }
+    private static int expectedDuration;
+    private static int expectedYear;
 
     @BeforeAll
     public static void startEnvironment() throws Exception {
@@ -111,7 +102,6 @@ public class TrainingWorkloadSteps {
                 + ":"
                 + MONGO.getMappedPort(27017)
                 + "/trainer_stats";
-
         trainerStatsProcess = startService(
                 trainerStatsJar,
                 integrationDir.resolve("target/trainer-stats-integration.log"),
@@ -171,8 +161,9 @@ public class TrainingWorkloadSteps {
         MYSQL.stop();
     }
 
-    @Given("a trainee and trainer exist in Gym")
-    public void seedGymUsers() throws Exception {
+
+    @Given("a trainer {string} is registered with specialization {string}")
+    public void trainerIsRegisteredWithSpecialization(String username, String specialization) throws Exception {
         try (Connection connection = DriverManager.getConnection(
                 MYSQL.getJdbcUrl(),
                 MYSQL.getUsername(),
@@ -180,17 +171,9 @@ public class TrainingWorkloadSteps {
         )) {
             long trainingTypeId = findOrCreateCardioType(connection);
 
-            long traineeId = findOrCreateUser(
-                    connection,
-                    TRAINEE_USERNAME,
-                    "Test",
-                    "Trainee"
-            );
-            ensureTrainee(connection, traineeId);
-
             long trainerId = findOrCreateUser(
                     connection,
-                    TRAINER_USERNAME,
+                    username,
                     "Test",
                     "Trainer"
             );
@@ -198,40 +181,31 @@ public class TrainingWorkloadSteps {
         }
     }
 
-    @When("I add a {int} second training for the trainer in March {int}")
-    public void addTraining(int duration, int year) {
-        String correlationId = "cucumber-training-" + System.nanoTime();
-
-        responseStatus = given()
-                .contentType("application/json")
-                .header(INTERNAL_KEY_HEADER, INTERNAL_KEY)
-                .header(CORRELATION_HEADER, correlationId)
-                .body(Map.of(
-                        "traineeUsername", TRAINEE_USERNAME,
-                        "trainerUsername", TRAINER_USERNAME,
-                        "trainingName", "Cucumber integration training",
-                        "trainingDate", year + "-03-15T10:00:00",
-                        "durationSeconds", duration,
-                        "trainingTypeId", 1
-                ))
-                .when()
-                .post("http://localhost:" + GYM_PORT + "/api/v1/trainings")
-                .statusCode();
-
-        expectedDuration = duration;
-        expectedYear = year;
+    @Given("a trainee {string} is registered")
+    public void traineeIsRegistered(String username) throws Exception {
+        try (Connection connection = DriverManager.getConnection(
+                MYSQL.getJdbcUrl(),
+                MYSQL.getUsername(),
+                MYSQL.getPassword()
+        )) {
+            long traineeId = findOrCreateUser(
+                    connection,
+                    username,
+                    "Test",
+                    "Trainee"
+            );
+            ensureTrainee(connection, traineeId);
+        }
     }
 
-    private static int expectedDuration;
-    private static int expectedYear;
 
     @Then("Gym responds with status {int}")
     public void gymRespondsWithStatus(int expectedStatus) {
         assertEquals(expectedStatus, responseStatus);
     }
 
-    @Then("Trainer Stats records {int} seconds for that trainer in March {int}")
-    public void workloadIsUpdated(int duration, int year) {
+    @Then("Trainer Stats records {int} seconds for trainer {string} in March {int}")
+    public void workloadIsUpdated(int duration, String trainerUsername, int year) {
         assertEquals(duration, expectedDuration);
         assertEquals(year, expectedYear);
 
@@ -244,7 +218,7 @@ public class TrainingWorkloadSteps {
                 .pollInterval(Duration.ofMillis(250))
                 .untilAsserted(() -> {
                     Document trainer = collection.find(
-                            new Document("trainerUsername", TRAINER_USERNAME)
+                            new Document("trainerUsername", trainerUsername)
                     ).first();
 
                     assertNotNull(trainer, "Trainer workload document was not created");
@@ -273,7 +247,6 @@ public class TrainingWorkloadSteps {
                 });
     }
 
-    private String requestedTrainerUsername = TRAINER_USERNAME;
 
     @Given("the docker environment is up and running")
     public void dockerEnvironmentIsUpAndRunning() {
@@ -285,47 +258,28 @@ public class TrainingWorkloadSteps {
         }
     }
 
-    @Given("a mongo collection {string} exists")
+    @Given("a mongo collection {string} exists and is empty")
     public void mongoCollection(String collectionName) {
         MongoDatabase database = mongoClient.getDatabase("trainer_stats");
 
-        if (!database.listCollectionNames()
-                .into(new ArrayList<>())
-                .contains(collectionName)) {
-
+        if (!database.listCollectionNames().into(new ArrayList<>()).contains(collectionName)) {
             database.createCollection(collectionName);
         }
 
+        mongoClient
+                .getDatabase("trainer_stats")
+                .getCollection(collectionName)
+                .deleteMany(new Document());
     }
 
-    @Given("a trainer is registered with specialization {string}")
-    public void trainerIsRegisteredWithSpecialization(String specialization) throws Exception {
-        // The current seed setup registers the integration trainer with CARDIO.
-        if (!"CARDIO".equalsIgnoreCase(specialization)) {
-            throw new IllegalArgumentException(
-                    "This test setup only seeds CARDIO; requested: " + specialization
-            );
-        }
-
-        seedGymUsers();
-        requestedTrainerUsername = TRAINER_USERNAME;
+    @When("the trainee {string} books a training with the trainer {string} for {int} seconds")
+    public void traineeBooksTrainingWithTrainer(String traineeUsername, String trainerUsername, int duration) {
+        submitTraining(trainerUsername, traineeUsername, duration);
     }
 
-    @Given("a trainee is registered")
-    public void traineeIsRegistered() throws Exception {
-        seedGymUsers();
-    }
-
-    @When("the trainee books a training with the trainer for {int} seconds")
-    public void traineeBooksTrainingWithTrainer(int duration) {
-        requestedTrainerUsername = TRAINER_USERNAME;
-        submitTraining(duration, requestedTrainerUsername);
-    }
-
-    @When("the trainee books a training with a non-existent trainer username {string}")
-    public void traineeBooksTrainingWithNonexistentTrainer(String username) {
-        requestedTrainerUsername = username;
-        submitTraining(3600, username);
+    @When("the trainee {string} books a training with a non-existent trainer {string}")
+    public void traineeBooksTrainingWithNonexistentTrainer(String traineeUsername, String trainerUsername) {
+        submitTraining(trainerUsername + "123", traineeUsername, 3600);
     }
 
     @Then("the training should be created successfully in the Gym service")
@@ -338,8 +292,8 @@ public class TrainingWorkloadSteps {
         assertEquals(expectedStatus, responseStatus);
     }
 
-    @Then("the trainer's workload should eventually be recorded in the Trainer Stats service")
-    public void trainerWorkloadShouldEventuallyBeRecorded() {
+    @Then("the trainer's {string} workload should eventually be recorded in the Trainer Stats service")
+    public void trainerWorkloadShouldEventuallyBeRecorded(String trainerUsername) {
         MongoCollection<Document> collection = mongoClient
                 .getDatabase("trainer_stats")
                 .getCollection("trainer_workloads");
@@ -349,7 +303,7 @@ public class TrainingWorkloadSteps {
                 .pollInterval(Duration.ofMillis(250))
                 .untilAsserted(() -> {
                     Document trainer = collection.find(
-                            new Document("trainerUsername", TRAINER_USERNAME)
+                            new Document("trainerUsername", trainerUsername)
                     ).first();
 
                     assertNotNull(trainer, "Trainer workload document was not created");
@@ -383,8 +337,8 @@ public class TrainingWorkloadSteps {
         ACTIVEMQ.stop();
     }
 
-    @Then("no workload message should ever reach the queue")
-    public void noWorkloadMessageShouldReachTheQueue() throws InterruptedException {
+    @Then("no workload for trainer {string} should be recorded in Trainer Stats")
+    public void noWorkloadMessageShouldReachTheQueue(String trainerUsername) throws InterruptedException {
         Thread.sleep(5_000);
 
         MongoCollection<Document> collection = mongoClient
@@ -392,7 +346,7 @@ public class TrainingWorkloadSteps {
                 .getCollection("trainer_workloads");
 
         Document trainer = collection.find(
-                new Document("trainerUsername", TRAINER_USERNAME)
+                new Document("trainerUsername", trainerUsername)
         ).first();
 
         assertEquals(
@@ -407,7 +361,7 @@ public class TrainingWorkloadSteps {
         ACTIVEMQ.start();
     }
 
-    private void submitTraining(int duration, String trainerUsername) {
+    private void submitTraining(String trainerUsername, String traineeUsername, int duration) {
         String correlationId = "cucumber-training-" + System.nanoTime();
 
         responseStatus = given()
@@ -415,7 +369,7 @@ public class TrainingWorkloadSteps {
                 .header(INTERNAL_KEY_HEADER, INTERNAL_KEY)
                 .header(CORRELATION_HEADER, correlationId)
                 .body(Map.of(
-                        "traineeUsername", TRAINEE_USERNAME,
+                        "traineeUsername", traineeUsername,
                         "trainerUsername", trainerUsername,
                         "trainingName", "Cucumber integration training",
                         "trainingDate", "2025-03-15T10:00:00",
@@ -505,7 +459,6 @@ public class TrainingWorkloadSteps {
                 }
             }
         }
-
         try (PreparedStatement statement = connection.prepareStatement(
                 "INSERT INTO trainees (id, date_of_birth, address) VALUES (?, NULL, ?)"
         )) {
@@ -585,7 +538,6 @@ public class TrainingWorkloadSteps {
                     return;
                 }
             } catch (Exception ignored) {
-                // The application may not have finished starting yet.
             }
 
             Thread.sleep(500);
@@ -600,7 +552,7 @@ public class TrainingWorkloadSteps {
         if (!Files.isRegularFile(jar)) {
             throw new IllegalStateException(
                     "Service JAR not found: " + jar +
-                            ". Run the integration test from the root reactor with `mvn clean verify`."
+                            ". Run the integration test from the root reactor with mvn clean verify."
             );
         }
     }
