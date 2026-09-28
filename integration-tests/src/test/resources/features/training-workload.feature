@@ -9,7 +9,7 @@ Feature: Training workload integration
   Scenario: Adding a training updates the trainer's monthly workload
     When the trainee "jane.doe" books a training with the trainer "john.doe" for 3600 seconds
     Then Gym responds with status 201
-    And Trainer Stats records 3600 seconds for trainer "john.doe" in March 2025
+    And Trainer Stats records 3600 seconds for trainer "john.doe" in 03/2025
 
   Scenario: Successfully adding a training publishes workload to Trainer Stats service
     When the trainee "jane.doe" books a training with the trainer "john.doe" for 3600 seconds

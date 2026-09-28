@@ -202,8 +202,8 @@ public class TrainingWorkloadSteps {
         assertEquals(expectedStatus, responseStatus);
     }
 
-    @Then("Trainer Stats records {int} seconds for trainer {string} in March {int}")
-    public void workloadIsUpdated(int duration, String trainerUsername, int year) {
+    @Then("Trainer Stats records {int} seconds for trainer {string} in {int}\\/{int}")
+    public void workloadIsUpdated(int duration, String trainerUsername, int month, int year) {
         MongoCollection<Document> collection = mongoClient
                 .getDatabase("trainer_stats")
                 .getCollection("trainer_workloads");
@@ -230,7 +230,7 @@ public class TrainingWorkloadSteps {
                             yearDocument.getList("months", Document.class);
 
                     Document monthDocument = months.stream()
-                            .filter(item -> item.getInteger("month") == 3)
+                            .filter(item -> item.getInteger("month") == month)
                             .findFirst()
                             .orElse(null);
 
